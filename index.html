@@ -15,7 +15,7 @@ content="Discover Puerto Rico through authentic cultural trips and adventures cu
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link
-href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
+href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap"
 rel="stylesheet">
 
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20260924a">
@@ -27,7 +27,7 @@ if (new Date() < new Date(2026, 10, 1)) {
   document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&family=Pirata+One&family=VT323&family=Permanent+Marker&display=swap">');
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=20261113c">
+<link rel="stylesheet" href="styles.css?v=20261202">
 <link rel="stylesheet" href="halloween.css?v=20261113c">
 
 </head>
@@ -114,6 +114,13 @@ if (new Date() < new Date(2026, 10, 1)) {
             services across the island
         </h1>
 
+        <!-- El lema: en escritorio va grande bajo el logo; en el
+             celular sube arriba, en serif, sobre el agua vacía -->
+        <div class="hero-lema">
+            <span class="hero-kicker">Nativo Experience Puerto Rico</span>
+            <p class="hero-titular">Local guides. <em>Real places.</em></p>
+        </div>
+
         <div class="hero-logo-wrapper">
 
             <img
@@ -132,7 +139,6 @@ if (new Date() < new Date(2026, 10, 1)) {
         </div>
 
         <p class="hero-subtitle">
-            Local guides. Real places.<br>
             A deeper way to experience Puerto Rico.
         </p>
 
@@ -312,6 +318,7 @@ FEATURED CARD — RIVER WELLNESS RETREAT
     class="tour-card-gallery"
     data-featured-slideshow
     data-delay="0"
+    data-intervalo="8000"
   >
 
     <img
@@ -474,6 +481,7 @@ FEATURED CARD — RIVER WELLNESS RETREAT
           class="tour-card-gallery"
           data-featured-slideshow
           data-delay="1200"
+    data-intervalo="8000"
         >
 
           <img
@@ -620,6 +628,7 @@ FEATURED CARD — BEYOND LA PERLA
     class="tour-card-gallery"
     data-featured-slideshow
     data-delay="2400"
+    data-intervalo="8000"
   >
 
     <img
@@ -778,6 +787,7 @@ FEATURED CARD — BEYOND LA PERLA
           class="tour-card-gallery"
           data-featured-slideshow
           data-delay="3600"
+    data-intervalo="8000"
         >
 
           <img
@@ -929,6 +939,10 @@ FEATURED CARD — BEYOND LA PERLA
 
       </div>
 
+
+<!-- Reseñas y cierre comparten un solo degradado: va en este
+     contenedor y no en cada sección, para que no se corte -->
+<div class="cielo">
 
   <section id="reviews" class="reviews-section">
 
@@ -1279,7 +1293,7 @@ Read all ★★★★★ Reviews →
 
 </section>
 
-
+</div>
 
 
 </main>
@@ -1327,7 +1341,7 @@ async>
 
 </script>
 
-<script src="script.js?v=20261113c"></script>
+<script src="script.js?v=20261202"></script>
 
 </body>
 

@@ -5350,3 +5350,843 @@ resuelvan por voz.
 .reserva-por-voz a:hover{
   border-bottom-color:#ffffff;
 }
+
+
+/* ==========================================
+PORTADA · AQUA SPLASH (diciembre 2026)
+
+El rediseño de la portada con el color Pantone 2027
+(14-4812 Aqua Splash; #85ced1 es una aproximación en
+pantalla). Todo va bajo #home: .cierre, .card-button y
+las fotos que rotan se comparten con otras páginas,
+que se quedan como están.
+
+· Botones: rectángulos de cristal. Relleno translúcido
+  por el que se ve el fondo, reflejo con corte nítido a
+  la mitad, resplandor aqua abajo y filo de luz. Sin
+  backdrop-filter (recorta mal en WebKit).
+· Aqua Splash no lleva texto ni líneas sobre fondo claro
+  (1.6:1 sobre blanco): ahí es relleno con tinta oscura.
+· Reseñas y cierre comparten un solo degradado, en el
+  contenedor .cielo.
+========================================== */
+
+#home{
+  --aqua:#85ced1;
+  --aqua-claro:#a8e2e4;
+  --aqua-hondo:#3e9ea3;
+  --cielo:#f2fbfb;
+
+  /* Margen lateral: el contenido se alinea a una
+     columna de 1280 px, el fondo va de borde a borde */
+  --margen:max(20px, calc((100% - 1280px) / 2));
+}
+
+
+/* ---------- Botones de cristal sobre oscuro ---------- */
+
+#home .hero-cta-primary,
+#home .featured-tour-card .card-button,
+#home .featured-more a{
+  color:#ffffff;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.16) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(170,236,238,.9), rgba(133,206,209,0) 72%),
+    rgba(133,206,209,.46);
+  border:1px solid rgba(178,236,238,.95);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.95),
+    0 0 18px rgba(133,206,209,.35),
+    0 10px 26px rgba(0,0,0,.25);
+
+  text-shadow:0 1px 3px rgba(3,40,51,.6);
+
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+#home .hero-cta-primary:link,
+#home .hero-cta-primary:visited,
+#home .featured-more a:link,
+#home .featured-more a:visited,
+#home .featured-tour-card .card-button:link,
+#home .featured-tour-card .card-button:visited{
+  color:#ffffff;
+}
+
+#home .hero-cta-secondary{
+  color:#ffffff;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.3) 0%, rgba(255,255,255,.1) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%),
+    rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.75);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    0 10px 26px rgba(0,0,0,.2);
+
+  text-shadow:0 1px 3px rgba(3,40,51,.6);
+
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+
+/* Al pasar el ratón el vidrio se llena un poco más */
+#home .hero-cta-primary:hover,
+#home .featured-tour-card .card-button:hover,
+#home .featured-more a:hover{
+  color:#ffffff;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.48) 0%, rgba(255,255,255,.2) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(190,242,244,1), rgba(133,206,209,0) 75%),
+    rgba(133,206,209,.6);
+}
+
+#home .hero-cta-secondary:hover{
+  color:#ffffff;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.36) 0%, rgba(255,255,255,.14) 49%, rgba(255,255,255,0) 50%),
+    rgba(255,255,255,.16);
+}
+
+/* El botón de Bókun llega desactivado hasta que carga
+   el widget: se ve igual, un poco apagado */
+#home .featured-tour-card .card-button:disabled{
+  opacity:.75;
+  cursor:wait;
+}
+
+
+/* ---------- Botones de cristal sobre claro ---------- */
+
+#home .reviews-button .button,
+#home .cierre-boton-blanco,
+#home .cierre-boton-blanco:link,
+#home .cierre-boton-blanco:visited{
+  color:var(--ocean);
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,.3) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(190,240,242,.9), rgba(133,206,209,0) 70%),
+    rgba(102,190,194,.62);
+  border:1px solid rgba(62,158,163,.75);
+
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 16px rgba(133,206,209,.45),
+    0 10px 24px rgba(62,158,163,.28);
+
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
+}
+
+#home .reviews-button .button:link,
+#home .reviews-button .button:visited{
+  color:var(--ocean);
+}
+
+#home .cierre-boton-contorno,
+#home .cierre-boton-contorno:link,
+#home .cierre-boton-contorno:visited{
+  color:var(--ocean);
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.4) 49%, rgba(255,255,255,.1) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(133,206,209,.45), rgba(133,206,209,0) 70%),
+    rgba(255,255,255,.15);
+  border:1px solid rgba(62,158,163,.6);
+
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px rgba(3,40,51,.1);
+}
+
+#home .reviews-button .button:hover,
+#home .cierre-boton-blanco:hover,
+#home .cierre-boton-contorno:hover{
+  color:var(--ocean);
+  border-color:var(--aqua-hondo);
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.35) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(200,244,246,1), rgba(133,206,209,0) 72%),
+    rgba(102,190,194,.78);
+}
+
+
+/* ---------- Hero: el agua entera, lema abajo a la izquierda ---------- */
+
+/* Sin el relleno genérico de las secciones: el lema y los
+   botones se reparten la altura del hero ellos solos */
+#home .hero{
+  padding:0;
+}
+
+#home .hero-overlay{
+  background:linear-gradient(180deg, rgba(3,40,51,.05) 30%, rgba(3,40,51,.78) 100%);
+}
+
+#home .hero-inner{
+  width:auto;
+  margin:0 var(--margen);
+  padding:0 0 clamp(48px,7vw,96px);
+
+  align-items:flex-start;
+  justify-content:flex-end;
+
+  text-align:left;
+
+  transform:none;
+}
+
+#home .hero-logo-wrapper{
+  order:1;
+
+  width:min(360px,70vw);
+  height:auto;
+  flex:none;
+  margin:0;
+}
+
+#home .hero-logo-white{
+  position:relative;
+  top:auto;
+  left:auto;
+
+  width:100%;
+
+  transform:none;
+}
+
+#home .hero-logo-teal{
+  top:0;
+  left:0;
+
+  width:100%;
+
+  transform:none;
+}
+
+#home .hero-lema{
+  order:2;
+  margin-top:28px;
+}
+
+#home .hero-kicker{
+  display:none;
+}
+
+#home .hero-titular{
+  max-width:11ch;
+  margin:0;
+
+  color:#ffffff;
+
+  font-size:clamp(46px,7.4vw,124px);
+  font-weight:800;
+  line-height:.92;
+  letter-spacing:-.035em;
+}
+
+#home .hero-titular em{
+  font-style:normal;
+}
+
+#home .hero-subtitle{
+  order:3;
+
+  width:auto;
+  max-width:32ch;
+  margin:clamp(28px,2.6vw,40px) 0 0;
+
+  font-size:clamp(1.1rem,1.5vw,1.4rem);
+}
+
+#home .hero-cta-row{
+  order:4;
+
+  justify-content:flex-start;
+  gap:12px;
+  margin-top:28px;
+}
+
+
+/* ---------- "Choose your adventure", en franja aqua ---------- */
+
+#home .tour-sections-background{
+  background:var(--ocean);
+}
+
+#home .featured-section{
+  padding:0 0 clamp(56px,7vw,96px);
+  background:var(--ocean);
+}
+
+#home .featured-section > .container{
+  width:auto;
+  max-width:none;
+  margin:0;
+}
+
+#home .featured-section .section-title{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:18px 40px;
+
+  width:auto;
+  max-width:none;
+  margin:0;
+  padding:clamp(48px,6vw,88px) var(--margen);
+
+  background:var(--aqua);
+  text-align:left;
+}
+
+#home .featured-section .section-title span{
+  grid-column:1 / -1;
+  margin:0;
+
+  color:var(--ocean);
+}
+
+#home .featured-section .section-title h2{
+  color:var(--ocean);
+
+  font-size:clamp(2.5rem,6vw,5.75rem);
+  line-height:.95;
+  letter-spacing:-.03em;
+}
+
+#home .featured-section .section-title p{
+  max-width:26ch;
+  margin:0;
+
+  color:var(--ocean);
+
+  font-size:clamp(1.05rem,1.3vw,1.2rem);
+}
+
+
+/* ---------- Cada tour, a pantalla completa ---------- */
+
+#home .featured-grid{
+  display:block;
+
+  width:auto;
+  margin:0;
+}
+
+#home .featured-tour-card{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+
+  min-height:min(92vh,880px);
+
+  color:#ffffff;
+  background:var(--ocean);
+  border:0;
+}
+
+#home .featured-tour-card .tour-card-gallery{
+  position:absolute;
+  inset:0;
+
+  height:auto;
+}
+
+/* El motivo de la foto, hacia el lado que no tapa el texto */
+#home .featured-tour-card .tour-card-slide{
+  object-position:75% center;
+}
+
+#home .featured-tour-card:nth-child(even) .tour-card-slide{
+  object-position:25% center;
+}
+
+/* Un filo entre un panel y el siguiente: foto contra foto
+   se leían como una sola */
+#home .featured-tour-card + .featured-tour-card{
+  border-top:1px solid rgba(133,206,209,.28);
+}
+
+/* Fundido lento, sin zoom */
+#home .tour-card-slide,
+#home .tour-card-slide.is-active,
+#home .featured-tour-card:hover .tour-card-slide.is-active{
+  transform:none;
+}
+
+#home .tour-card-slide{
+  transition:opacity 2.4s ease;
+}
+
+#home .tour-card-image-overlay{
+  background:linear-gradient(90deg, rgba(3,40,51,.94) 0%, rgba(3,40,51,.88) 44%, rgba(3,40,51,.4) 62%, rgba(3,40,51,0) 80%);
+}
+
+#home .featured-tour-card:nth-child(even) .tour-card-image-overlay{
+  background:linear-gradient(270deg, rgba(3,40,51,.94) 0%, rgba(3,40,51,.88) 44%, rgba(3,40,51,.4) 62%, rgba(3,40,51,0) 80%);
+}
+
+/* La etiqueta de la foto repetía la del texto */
+#home .tour-card-photo-label{
+  display:none;
+}
+
+/* Puntos: rayitas, en el lado de la foto */
+#home .tour-card-dots{
+  right:var(--margen);
+  bottom:32px;
+  gap:6px;
+
+  /* Pastilla oscura: sobre una foto clara las rayitas
+     se perdían */
+  padding:8px 10px;
+  background:rgba(3,40,51,.42);
+}
+
+#home .featured-tour-card:nth-child(even) .tour-card-dots{
+  right:auto;
+  left:var(--margen);
+}
+
+#home .tour-card-dot,
+#home .tour-card-dot.is-active{
+  width:26px;
+  height:3px;
+
+  border-radius:0;
+
+  background:rgba(255,255,255,.6);
+
+  /* Se ven también sobre una foto clara */
+  box-shadow:0 0 0 1px rgba(3,40,51,.35), 0 1px 6px rgba(3,40,51,.4);
+}
+
+#home .tour-card-dot.is-active{
+  background:var(--aqua);
+}
+
+#home .featured-tour-card .tour-content{
+  position:relative;
+  z-index:5;
+
+  flex:none;
+  width:min(600px,46%);
+  margin-left:var(--margen);
+  padding:clamp(56px,6vw,96px) 0;
+}
+
+#home .featured-tour-card:nth-child(even) .tour-content{
+  margin-left:auto;
+  margin-right:var(--margen);
+}
+
+#home .featured-tour-card .tour-tag{
+  align-self:flex-start;
+
+  margin-bottom:18px;
+  padding:7px 13px;
+
+  color:var(--ocean);
+  background:var(--aqua);
+
+  font-size:.75rem;
+  letter-spacing:.18em;
+}
+
+#home .featured-tour-card .tour-content h3{
+  color:#ffffff;
+
+  font-size:clamp(2.1rem,3.6vw,3.6rem);
+  line-height:1.02;
+  letter-spacing:-.025em;
+}
+
+#home .featured-tour-card .tour-level,
+#home .featured-tour-card .tour-level strong{
+  color:#ffffff;
+}
+
+#home .featured-tour-card .tour-level-note{
+  color:rgba(255,255,255,.75);
+}
+
+/* Los iconos son <img> en turquesa oscuro: sobre el azul
+   no se veían. En blanco. */
+#home .featured-tour-card .tour-content img{
+  filter:brightness(0) invert(1);
+}
+
+#home .featured-tour-card .tour-spotlight{
+  background:rgba(133,206,209,.14);
+  border-left-color:var(--aqua);
+}
+
+#home .featured-tour-card .tour-spotlight strong{
+  color:var(--aqua-claro);
+}
+
+#home .featured-tour-card .tour-spotlight span{
+  color:rgba(255,255,255,.9);
+}
+
+#home .featured-tour-card .tour-content p{
+  color:rgba(255,255,255,.88);
+  font-size:1.05rem;
+}
+
+#home .featured-tour-card .tour-fold{
+  border-top-color:rgba(255,255,255,.2);
+}
+
+#home .featured-tour-card .tour-fold summary{
+  color:var(--aqua-claro);
+}
+
+#home .featured-tour-card .tour-expect li{
+  color:rgba(255,255,255,.78);
+}
+
+#home .featured-tour-card .tour-expect strong{
+  color:#ffffff;
+}
+
+#home .featured-tour-card .card-button{
+  min-height:54px;
+  padding:0 34px;
+
+  font-size:1rem;
+}
+
+/* Pausa y catálogo completo, sobre el azul */
+#home .featured-controles{
+  margin-top:44px;
+}
+
+#home .pausar-fotos{
+  color:rgba(255,255,255,.72);
+}
+
+#home .pausar-fotos:hover{
+  color:#ffffff;
+}
+
+#home .featured-more{
+  margin-top:28px;
+}
+
+/* El contenedor ya no lleva márgenes: estos dos los ponen */
+#home .featured-controles,
+#home .featured-more{
+  padding:0 var(--margen);
+}
+
+
+/* ---------- Reseñas y cierre: un solo cielo ---------- */
+
+/* position:relative y fondo propio para pasar por
+   encima del hero fijo (ver LÁMINAS) */
+#home .cielo{
+  position:relative;
+
+  color:var(--ocean);
+  background:
+    radial-gradient(ellipse 80% 30% at 95% 4%, rgba(133,206,209,.32), transparent 75%),
+    radial-gradient(ellipse 70% 26% at 0% 45%, rgba(133,206,209,.26), transparent 75%),
+    radial-gradient(ellipse 70% 22% at 70% 78%, rgba(255,255,255,.55), transparent 70%),
+    linear-gradient(180deg, #ffffff 0%, var(--cielo) 30%, #d9f0f1 62%, #a9dcde 100%);
+}
+
+#home .reviews-section,
+#home .cierre{
+  background:transparent;
+}
+
+#home .review-track{
+  padding-bottom:40px;
+}
+
+#home .review-card{
+  background:linear-gradient(160deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.6) 55%, rgba(214,240,241,.75) 100%);
+  border:1px solid rgba(62,158,163,.4);
+
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 10px 24px rgba(3,40,51,.08);
+}
+
+#home .review-card::before{
+  color:rgba(62,158,163,.18);
+}
+
+#home .stars{
+  color:var(--aqua-hondo);
+}
+
+#home .review-card p{
+  color:#21474f;
+}
+
+#home .review-arrow{
+  color:var(--ocean);
+
+  background:linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(255,255,255,.5) 49%, rgba(214,240,241,.85) 50%);
+  border:1px solid rgba(62,158,163,.55);
+
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 6px 16px rgba(3,40,51,.15);
+}
+
+#home .review-arrow-prev{
+  left:-36px;
+}
+
+#home .review-arrow-next{
+  right:-36px;
+}
+
+#home .review-arrow:hover{
+  color:var(--ocean);
+  background:var(--aqua);
+}
+
+#home .cierre{
+  color:var(--ocean);
+
+  /* Las ilustraciones en línea oscura sobre el cielo */
+  --il-line:#032833;
+  --il-fill:#f4fbfb;
+  --il-shade:#cfeced;
+  --il-bg:#e8f6f6;
+  --il-halo:rgba(3,40,51,.05);
+}
+
+#home .cierre .eyebrow{
+  color:#056a7e;
+}
+
+#home .cierre .eyebrow::after{
+  background:#056a7e;
+}
+
+#home .cierre h2{
+  color:var(--ocean);
+}
+
+#home .cierre p{
+  color:rgba(3,40,51,.82);
+}
+
+#home .cierre-datos{
+  border-top-color:rgba(3,40,51,.16);
+}
+
+#home .cierre-datos a,
+#home .cierre-datos a:link,
+#home .cierre-datos a:visited,
+#home .cierre-dato{
+  color:rgba(3,40,51,.8);
+}
+
+#home .cierre-datos a:hover{
+  color:var(--ocean);
+}
+
+#home .cierre-datos a span{
+  text-decoration-color:rgba(3,40,51,.35);
+}
+
+#home .cierre-datos svg{
+  color:#056a7e;
+}
+
+#home footer.pie{
+  border-top-color:var(--aqua-hondo);
+}
+
+#home .cierre-dibujo{
+  background:#f4fbfb;
+  border-color:rgba(3,40,51,.18);
+}
+
+
+/* ---------- Tableta y celular ---------- */
+
+@media (max-width:899px){
+
+  /* La foto arriba, el texto debajo sobre el azul: el
+     contenido de cada tour no cabe encima de la foto */
+  #home .featured-tour-card{
+    display:block;
+    min-height:0;
+  }
+
+  #home .featured-tour-card .tour-card-gallery{
+    inset:0 0 auto 0;
+    height:min(68svh,560px);
+  }
+
+  #home .tour-card-image-overlay,
+  #home .featured-tour-card:nth-child(even) .tour-card-image-overlay{
+    background:linear-gradient(180deg, rgba(3,40,51,0) 35%, rgba(3,40,51,.6) 72%, var(--ocean) 100%);
+  }
+
+  #home .tour-card-dots,
+  #home .featured-tour-card:nth-child(even) .tour-card-dots{
+    top:22px;
+    right:max(20px,5vw);
+    bottom:auto;
+    left:auto;
+  }
+
+  #home .featured-tour-card .tour-content,
+  #home .featured-tour-card:nth-child(even) .tour-content{
+    width:auto;
+    margin:0 max(20px,5vw);
+    padding:calc(min(68svh,560px) - 150px) 0 64px;
+  }
+
+  #home .featured-section .section-title{
+    grid-template-columns:1fr;
+  }
+
+}
+
+
+@media (max-width:800px){
+
+  /* El lema sube arriba, en serif, sobre el agua vacía;
+     logo, frase y botones se quedan juntos abajo */
+  #home .hero{
+    height:calc(100svh - var(--alto-cabecera));
+    min-height:580px;
+    max-height:700px;
+  }
+
+  #home .hero-overlay{
+    background:
+      linear-gradient(180deg, rgba(3,40,51,.62) 0%, rgba(3,40,51,.18) 34%, rgba(3,40,51,0) 46%),
+      linear-gradient(180deg, rgba(3,40,51,0) 50%, rgba(3,40,51,.82) 100%);
+  }
+
+  #home .hero-inner{
+    justify-content:flex-start;
+    padding:44px 0 36px;
+  }
+
+  #home .hero-lema{
+    order:0;
+    margin:0 0 auto;
+  }
+
+  #home .hero-kicker{
+    display:block;
+
+    color:#bfe9ea;
+
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.26em;
+    text-transform:uppercase;
+  }
+
+  #home .hero-titular{
+    max-width:none;
+    margin-top:16px;
+
+    font-family:"Instrument Serif", Georgia, serif;
+    font-size:clamp(54px,12vw,96px);
+    font-weight:400;
+    line-height:.94;
+    letter-spacing:-.005em;
+
+    text-shadow:0 2px 18px rgba(3,40,51,.35);
+  }
+
+  #home .hero-titular em{
+    display:block;
+
+    color:var(--aqua-claro);
+    font-style:italic;
+  }
+
+  #home .hero-logo-wrapper{
+    width:min(210px,56vw);
+    margin-top:32px;
+  }
+
+  #home .hero-subtitle{
+    margin-top:16px;
+    font-size:1.05rem;
+  }
+
+  #home .hero-cta-row{
+    flex-direction:row;
+    flex-wrap:nowrap;
+    width:100%;
+    gap:10px;
+    margin-top:22px;
+  }
+
+  #home .hero-cta{
+    flex:1 1 0;
+    width:auto;
+    min-width:0;
+    height:50px;
+    padding:0 10px;
+
+    font-size:.92rem;
+  }
+
+}
+
+
+/* Tableta: el mismo hero que el celular, con botones de su
+   tamaño y algo más de altura */
+@media (min-width:561px) and (max-width:800px){
+
+  #home .hero{
+    max-height:820px;
+  }
+
+  #home .hero-cta-row{
+    width:auto;
+  }
+
+  #home .hero-cta{
+    flex:0 0 auto;
+    min-width:200px;
+  }
+
+}
+
+
+@media (max-width:560px){
+
+  #home .hero-titular{
+    font-size:clamp(50px,16.4vw,68px);
+  }
+
+  #home .featured-tour-card .card-button{
+    width:100%;
+  }
+
+}
+
+
+@media (prefers-reduced-motion:reduce){
+
+  #home .tour-card-slide{
+    transition:none;
+  }
+
+}
