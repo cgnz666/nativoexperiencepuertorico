@@ -220,3 +220,27 @@ Cuando C corrija algo, agregar aquí la regla si vale más allá de ese caso: si
   bajar Manrope con `curl` y servirla al navegador de pruebas, y recorrer
   los anchos de 320 a 1920 px buscando palabras partidas, no solo 390, 768
   y 1440.
+
+## 6. Sección Waves (`waves.html`)
+
+Archivos: `waves.html`, `waves.js`, `waves.css`, `assets/d3.min.js`,
+`scripts/update-waves.py` y `waves-data/` (JSON generados).
+
+- **Solo fuentes de dominio público de NOAA/NWS:** boyas NDBC, modelo
+  GFS-Wave (`nomads.ncep.noaa.gov`, mallas GRIB2 leídas con `pygrib`),
+  viento de `api.weather.gov` y mareas de NOAA CO-OPS. No reintroducir
+  surf-forecast.com ni otro proveedor sin revisar sus términos: los de
+  surf-forecast prohíben el uso comercial, y Open-Meteo gratis es no
+  comercial. El sitio es de un negocio y es público.
+- **Los datos los refresca el flujo de GitHub** `.github/workflows/waves-data.yml`
+  (cada hora, solo reconstruye el pronóstico cuando hay ciclo nuevo del
+  modelo). Nunca con tareas programadas de Claude, cron de sesiones ni loops
+  que abran un chat por corrida.
+- **No reventar NOMADS:** unas 30 descargas pequeñas por ciclo, con pausa de
+  1 s. Un barrido grande bloquea la IP con "Over Rate Limit".
+- Las coordenadas de las playas en `BREAKS` son aproximadas; el valor de cada
+  playa sale de la malla interpolada en su punto, no de la boya más cercana.
+- Si falla la descarga se conservan los datos anteriores y `status.json`
+  activa el aviso de datos viejos en la página.
+- Al probar el script en local hace falta un Python con `pygrib` (venv).
+
