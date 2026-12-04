@@ -5866,9 +5866,13 @@ que se quedan como están.
   font-size:1rem;
 }
 
-/* Pausa y catálogo completo, sobre el azul */
-#home .featured-controles{
+/* Catálogo completo y, debajo, la pausa como nota al pie */
+#home .featured-more{
   margin-top:44px;
+}
+
+#home .featured-controles{
+  margin-top:18px;
 }
 
 #home .pausar-fotos{
@@ -5877,10 +5881,6 @@ que se quedan como están.
 
 #home .pausar-fotos:hover{
   color:#ffffff;
-}
-
-#home .featured-more{
-  margin-top:28px;
 }
 
 /* El contenedor ya no lleva márgenes: estos dos los ponen */
@@ -6013,9 +6013,36 @@ que se quedan como están.
   border-top-color:var(--aqua-hondo);
 }
 
+/* Sin caja ni fondo: solo el dibujo sobre el cielo. Al no
+   tapar nada, las dos van lado a lado en vez de solapadas */
 #home .cierre-dibujo{
-  background:#f4fbfb;
-  border-color:rgba(3,40,51,.18);
+  background:transparent;
+  border:0;
+}
+
+#home .cierre-dibujos{
+  display:flex;
+  align-items:flex-end;
+  gap:4%;
+
+  height:auto;
+  aspect-ratio:auto;
+}
+
+#home .cierre-dibujo-grande,
+#home .cierre-dibujo-chico{
+  position:static;
+
+  height:auto;
+  aspect-ratio:1;
+}
+
+#home .cierre-dibujo-grande{
+  width:60%;
+}
+
+#home .cierre-dibujo-chico{
+  width:36%;
 }
 
 
@@ -6053,6 +6080,21 @@ que se quedan como están.
     width:auto;
     margin:0 max(20px,5vw);
     padding:calc(min(68svh,560px) - 150px) 0 64px;
+  }
+
+  /* El último tour cierra con su botón: sin su relleno
+     de abajo, el azul vacío hasta el catálogo era un hueco */
+  #home .featured-tour-card:last-child .tour-content{
+    padding-bottom:0;
+  }
+
+  /* Un filo, como entre tour y tour, para que "View all tours"
+     no se lea como un segundo botón del último tour */
+  #home .featured-more{
+    margin:48px max(20px,5vw) 0;
+    padding:44px 0 0;
+
+    border-top:1px solid rgba(133,206,209,.28);
   }
 
   #home .featured-section .section-title{
