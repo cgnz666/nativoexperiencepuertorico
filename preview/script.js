@@ -198,6 +198,10 @@ function iniciarCarruseles(raiz) {
 
     const retrasoInicial = Number(galeria.dataset.delay) || 0;
 
+    /* Cada cuánto cambia la foto. En la portada las fotos ocupan
+       toda la pantalla y van más despacio (data-intervalo). */
+    const intervalo = Number(galeria.dataset.intervalo) || 4500;
+
     const puntos = laminas.map(function (_, indice) {
       const punto = document.createElement("span");
 
@@ -261,7 +265,7 @@ function iniciarCarruseles(raiz) {
       }
 
       window.clearInterval(temporizador);
-      temporizador = window.setInterval(avanzar, 4500);
+      temporizador = window.setInterval(avanzar, intervalo);
       galeria.temporizadorDelCarrusel = temporizador;
     }
 
@@ -293,7 +297,10 @@ function iniciarCarruseles(raiz) {
        tarjeta: con el ratón encima, las fotos también se paran */
     const tarjeta = galeria.closest(".tour-card, .ventana-tour");
 
-    if (tarjeta) {
+    /* En la portada cada tour ocupa la pantalla entera: casi
+       siempre tiene el ratón encima y las fotos no pasarían nunca.
+       Ahí no se paran (queda el botón de pausa general). */
+    if (tarjeta && !galeria.closest("#home")) {
       tarjeta.addEventListener("mouseenter", pausar);
       tarjeta.addEventListener("mouseleave", arrancar);
     }
@@ -314,7 +321,7 @@ function iniciarCarruseles(raiz) {
         avanzar();
         arrancar();
       }
-    }, 4500 + retrasoInicial);
+    }, intervalo + retrasoInicial);
   });
 }
 
