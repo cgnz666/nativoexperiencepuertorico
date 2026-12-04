@@ -1,0 +1,66 @@
+# ==========================================
+# ACTUALIZAR EL REPORTE DE OLAS (waves.html)
+#
+# Cada hora baja las boyas de NOAA (NDBC) y, cuando hay un
+# ciclo nuevo, el pronóstico de olas de NOAA (malla GFS-Wave), el
+# viento del NWS y las mareas de NOAA CO-OPS. Solo fuentes
+# públicas del gobierno de EE. UU. Guarda todo en waves-data/
+# y la página lee esos archivos. No usa credenciales.
+# ==========================================
+
+name: Actualizar reporte de olas
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: waves-data
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar lector de mallas (pygrib)
+        run: pip install --quiet numpy pygrib
+
+      - name: Descargar boyas, olas, viento y mareas
+        run: python3 scripts/update-waves.py
+
+      - name: Publicar si algo cambió
+        run: |
+          if [ -z "$(git status --porcelain waves-data)" ]; then
+            echo "Sin cambios."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add waves-data
+          git commit -m "Datos del reporte de olas $(date -u +%Y-%m-%dT%H:%MZ)"
+
+          for intento in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push rechazado, reintentando ($intento de 3)"
+            git pull --rebase origin main
+          done
+
+          echo "No se pudo empujar tras tres intentos."
+          exit 1

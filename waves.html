@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Puerto Rico Wave Report | Nativo Experience Puerto Rico</title>
+
+<meta
+name="description"
+content="Live Puerto Rico surf and swell report: NOAA buoys, NOAA wave model, 7-day forecast, best time to go for each beach and how waves reach the shore.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@300;400;500;600;700;800&display=swap"
+rel="stylesheet">
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20260924a">
+<link rel="apple-touch-icon" href="assets/favicon-180.png?v=20260924a">
+<script>
+/* Tema de Halloween: se enciende solo hasta el 31 de octubre de 2026 (ver halloween.css) */
+if (new Date() < new Date(2026, 10, 1)) {
+  document.documentElement.classList.add("halloween");
+  document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&display=swap">');
+}
+</script>
+<link rel="stylesheet" href="styles.css?v=20261202">
+<link rel="stylesheet" href="halloween.css?v=20261113c">
+<link rel="stylesheet" href="waves.css?v=20261204b">
+
+</head>
+
+<body class="waves-page">
+
+<a class="salto-al-contenido" href="#contenido">Skip to main content</a>
+
+<header class="site-header">
+
+  <div class="container nav-wrap">
+
+    <a class="brand" href="index.html#home" aria-label="Nativo Experience Puerto Rico">
+      <img
+        class="nav-island-logo"
+        src="assets/pr-island.png"
+        alt="Puerto Rico"
+      >
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="primary-nav"
+      aria-label="Menu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="primary-nav" id="primary-nav">
+
+      <ul class="nav-links">
+
+
+        <li><a href="tours.html">Tours</a></li>
+
+        <li><a href="services.html">Services</a></li>
+
+        <li><a href="waves.html" aria-current="page">Waves</a></li>
+
+        <li><a href="about.html">About</a></li>
+
+        <li><a href="contact.html">Contact</a></li>
+
+      </ul>
+
+    </nav>
+
+  </div>
+
+</header>
+
+
+<main id="contenido" class="waves-main">
+
+
+<header class="ol-hero">
+    <div class="ol-hero-t">
+      <p class="ol-eyebrow">Puerto Rico sea · buoys and forecast</p>
+      <h1 class="ol-title" id="titulo">Puerto Rico Wave Report</h1>
+      <p class="ol-lede dash-skeleton" id="resumen" data-draw="headline">—</p>
+      <p class="ol-asof" data-draw="asof">—</p>
+    </div>
+    <div class="ol-stage" id="escenario" data-draw="stage"></div>
+</header>
+
+<div class="ol">
+
+  <div class="ol-band"><strong>Live from the buoys and the forecast</strong><span>Buoy readings and the NOAA wave model, checked every hour. All times are Puerto Rico time.</span></div>
+  <div class="ol-notice" id="aviso" role="status" aria-live="polite"></div>
+
+  <section class="ol-panel" aria-labelledby="h-mis">
+    <div><h2 id="h-mis">My beaches</h2><p class="ol-sub">Tap the ☆ on any beach card to pin it here, with how the sea looks now and the best time today. Pins are saved only in this browser on this device, so they do not follow you to another phone or computer.</p></div>
+    <div class="ol-favs" id="mis-playas" data-draw="favs"></div>
+    <p class="ol-warn" data-save-msg hidden>Could not save. Check your connection and try again.</p>
+  </section>
+
+  <section aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Does the forecast match the buoy?</h2>
+    <p class="ol-sub">We compare what the buoy measures now with what the NOAA wave model forecast at the exact spot of the buoy, at the hour of its latest reading.</p>
+  </section>
+  <div class="ol-cmp dash-skeleton" id="comparacion" data-draw="compare" style="min-height:200px">—</div>
+
+  <section class="ol-railbar" aria-labelledby="h-playas">
+    <div>
+      <h2 id="h-playas">The beaches right now</h2>
+      <p class="ol-sub">NOAA model forecast for the time of the latest buoy reading. Swipe sideways to see them all. Tap a beach to watch it move above and see how it changes over the next 7 days.</p>
+    </div>
+    <div class="ol-railnav"><button type="button" data-rail="-1" aria-label="Previous beaches">‹</button><button type="button" data-rail="1" aria-label="Next beaches">›</button></div>
+  </section>
+  <div class="ol-rail dash-skeleton" id="playas" data-draw="beaches" style="min-height:300px" tabindex="0" role="region" aria-label="Beaches, swipe sideways">—</div>
+
+  <section class="ol-panel" aria-labelledby="h-mejor">
+    <div><h2 id="h-mejor">Best time to go</h2><p class="ol-sub">For each day we compare the morning (9 AM) and afternoon (3 PM) forecast and pick the best time for each beach. Choose whether you are surfing or swimming. Night is not counted. It is a guide with three moments a day, not a promise from the sea.</p></div>
+    <div class="ol-bbox" id="mejor-hora" data-draw="best" style="min-height:420px;display:flex;flex-direction:column;gap:14px">—</div>
+  </section>
+
+  <section aria-labelledby="h-entra">
+    <h2 id="h-entra">How the wave reaches the beach</h2>
+    <p class="ol-sub">The seabed changes the wave: in shallow water it slows down, gets shorter, grows and finally breaks. Here you see it with the real seabed of each beach and the current forecast.</p>
+  </section>
+  <section class="ol-panel" aria-labelledby="h-entra"><div class="ol-entry" id="entrada" data-draw="entry" style="min-height:560px;display:flex;flex-direction:column;gap:14px"></div></section>
+
+  <section class="ol-panel" aria-labelledby="h-linea">
+    <div><h2 id="h-linea">Buoy and forecast over time</h2><p class="ol-sub">Solid line: what the buoy measured in the last 48 hours. Dashed line: what the NOAA wave model forecasts, up to 7 days. Where they meet you can compare them.</p></div>
+    <div class="ol-chart dash-skeleton" id="grafica-linea" data-draw="timeChart" data-source="olas pronostico">—</div>
+  </section>
+
+  <section aria-labelledby="costas">
+    <h2 id="costas">The buoys, right now</h2>
+    <p class="ol-sub">Latest reading from each NOAA buoy. They sit offshore, so the shore can look different.</p>
+  </section>
+  <div class="ol-grid dash-skeleton" id="tarjetas" data-draw="cards" style="min-height:220px">—</div>
+
+  <section class="ol-panel" aria-labelledby="h-viento">
+    <div><h2 id="h-viento">Measured wind</h2><p class="ol-sub">Last 48 hours, in knots (kt). Strong wind stirs up the sea even when the underlying swell is small.</p></div>
+    <div class="ol-chart dash-skeleton" id="grafica-viento" data-draw="windChart" data-source="olas latest">—</div>
+  </section>
+
+  <section class="ol-panel" aria-labelledby="h-hist">
+    <div><h2 id="h-hist">How accurate was the forecast?</h2><p class="ol-sub">We save what the buoys measured each hour and the model forecast at each buoy as it stood a day earlier. Solid line: the buoy. Dashed line: what was forecast for that hour 18 to 48 hours ahead. The forecast is taken at the exact position of each buoy, so a difference means the model missed, not that they are different places.</p></div>
+    <div class="ol-chart" id="grafica-hist" data-draw="histChart"></div>
+    <p class="ol-sub" id="resumen-hist" data-draw="histNote"></p>
+  </section>
+
+  <details id="notas">
+    <summary>How to read the labels and where each number comes from</summary>
+    <p>Calm, mild, moderate and strong are categories of this page, not official warnings. Waves: calm under 2 ft, mild 2 to 4 ft, moderate 4 to 6 ft, strong 6 ft or more. Wind: light under 12 kt, moderate 12 to 18 kt, strong 18 kt or more. The period is the time between one wave and the next; with more seconds the swell carries more energy. The direction says where it comes from.</p>
+    <p>The buoys measure offshore. The forecast is the NOAA GFS-Wave model (WaveWatch III), a grid of about 18 km, read at the exact spot of each beach (cells over land are skipped and the nearest sea cells are used). The wave period is the model's mean period converted to the peak period the buoys report. The model sees the open sea, not the reef or the cove, and it can run higher or lower than what the buoy measures (see the accuracy history). Only the Rincón and Arecibo buoys measure waves; San Juan, Ponce and Vieques report wind only. For high surf or rip current warnings, check the National Weather Service in San Juan. Times are Puerto Rico time.</p>
+    <p>Wave power: the energy carried by each meter of wave front, in kilowatts per meter (kW/m), worked out from the forecast height and period (a small wave with a long period can push harder than a big, short one). Labels on this page: weak under 3 kW/m, solid 3 to 10, strong 10 to 30 and very strong over 30. Tide: predicted times and heights from the NOAA tide stations nearest to each beach (Mayagüez, Aguadilla, Arecibo, San Juan and others), measured from the average lowest tide. Wind: National Weather Service forecast for each beach. In Puerto Rico the tide rises and falls only a few decimeters, but it changes how much water is over the bottom, so it moves the spot where the wave breaks.</p>
+    <p>The animation draws the waves with the height to scale (the same in all of them), one cycle per period and the direction they come from. It is an illustration made from the data, not a real picture of the sea.</p>
+  </details>
+  <p class="ol-src">All data comes from the U.S. government (NOAA), public domain: <a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">National Data Buoy Center</a> (buoys, with CariCOOS), the <a href="https://polar.ncep.noaa.gov/waves/" target="_blank" rel="noopener">NOAA/NCEP GFS-Wave model</a> (wave forecast), the <a href="https://www.weather.gov/sju/" target="_blank" rel="noopener">National Weather Service in San Juan</a> (wind forecast) and <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides &amp; Currents</a> (tide predictions). Playa Machuca and Secret Spot use the forecast of the nearest beach (Los Tubos, about 5 km to the east, and Middles, about 500 m to the east). The best time is chosen between the morning and afternoon forecast: it scores wave size, period and wind (offshore wind helps surfing, onshore wind breaks the wave up) and, for swimming, the calmest sea and wind. Seabed: NOAA coastal relief model (NCEI), measured along a straight line from each beach out to sea. To understand how the seabed affects the wave we consulted studies from the USGS and CariCOOS. This page is informational and not an official forecast.</p>
+</div>
+
+
+
+</main>
+
+<footer class="pie">
+
+  <div class="cierre-wrap">
+
+    <div class="pie-fila">
+
+      <div class="pie-marca">
+
+        <img
+          class="pie-logo"
+          src="assets/logo-white.png"
+          alt="Nativo Experience Puerto Rico">
+
+        <p>Authentic cultural journeys across Puerto Rico.</p>
+
+      </div>
+
+      <nav aria-label="Footer">
+        <ul class="pie-nav">
+          <li><a href="tours.html">Tours</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="waves.html">Waves</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </nav>
+
+    </div>
+
+    <div class="pie-base">
+      <p>&copy; <span data-anio>2026</span> Nativo Experience Puerto Rico</p>
+    </div>
+
+  </div>
+
+</footer>
+
+<script src="assets/d3.min.js"></script>
+<script src="waves.js?v=20261204c"></script>
+<script src="script.js?v=20261202"></script>
+
+<script src="tours.js?v=20261113c"></script>
+
+</body>
+
+</html>
