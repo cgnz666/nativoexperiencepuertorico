@@ -6232,3 +6232,104 @@ que se quedan como están.
   }
 
 }
+
+
+/* ==========================================
+PÁGINA DE TOURS — PREGUNTAS FRECUENTES
+
+Plegables con el mismo gesto que los de Services
+(+ y −), sobre el fondo oscuro del catálogo.
+========================================== */
+
+.tours-faq{
+  padding:56px 0 80px;
+
+  color:#ffffff;
+
+  background:var(--ocean2);
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+.tours-faq-lista{
+  width:min(820px,100%);
+
+  margin-top:28px;
+
+  border-bottom:1px solid rgba(255,255,255,.16);
+}
+
+.tours-faq-item{
+  border-top:1px solid rgba(255,255,255,.16);
+}
+
+.tours-faq-item summary{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+
+  gap:20px;
+
+  min-height:64px;
+  padding:14px 0;
+
+  font-size:1.0625rem;
+  font-weight:700;
+  line-height:1.4;
+
+  cursor:pointer;
+  list-style:none;
+}
+
+.tours-faq-item summary::-webkit-details-marker{
+  display:none;
+}
+
+.tours-faq-item summary::after{
+  content:"+";
+
+  flex:none;
+
+  color:var(--primary);
+
+  font-size:24px;
+  font-weight:300;
+  line-height:1;
+}
+
+.tours-faq-item[open] summary::after{
+  content:"\2212";
+}
+
+.tours-faq-item p{
+  max-width:68ch;
+
+  margin:0;
+  padding:0 44px 22px 0;
+
+  color:rgba(255,255,255,.8);
+
+  font-size:1rem;
+  line-height:1.65;
+}
+
+@media (min-width:900px){
+
+  .tours-faq{
+    padding:88px 0 112px;
+  }
+
+  /* El rótulo a la izquierda y las preguntas a la derecha:
+     con la lista sola, medio ancho de pantalla quedaba vacío */
+  .tours-faq .cierre-wrap{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,820px);
+    align-items:start;
+
+    gap:48px;
+  }
+
+  .tours-faq-lista{
+    margin-top:0;
+  }
+
+}

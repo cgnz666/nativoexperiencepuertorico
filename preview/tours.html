@@ -21,15 +21,96 @@ rel="stylesheet">
 
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=20260924a">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png?v=20260924a">
-<script>
-/* Tema de Halloween: se enciende solo hasta el 31 de octubre de 2026 (ver halloween.css) */
-if (new Date() < new Date(2026, 10, 1)) {
-  document.documentElement.classList.add("halloween");
-  document.head.insertAdjacentHTML("beforeend", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Special+Elite&display=swap">');
+<link rel="stylesheet" href="styles.css?v=20261213b">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Where do your tours start?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most of our day trips leave from San Juan and include pickup. Walking tours, like La Perla and Parque de Bombas in Ponce, start at a meeting point. Each tour says which one applies before you book."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which parts of Puerto Rico do you cover?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The whole main island: San Juan, Ponce and the south, Rincón and the west coast, El Yunque and the east, and the central mountains."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Are attraction tickets included?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Admission to third-party attractions that sell their own tickets is a separate cost, unless the tour lists it as included. Guests who want to take part book and pay those directly with the attraction, and we plan the day so you arrive on time."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What language are the tours in?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "English or Spanish. Tell us which one you prefer when you book."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can you plan a private day around what we want?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Tell us what you enjoy and how you like to travel, and we plan the day around it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can you plan around celiac, vegan or other dietary needs?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Tell us about any dietary needs or allergies when you book, and we plan the day with them in mind."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you have options for travelers with limited mobility?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Several of our days are easy access, like the Coamo Hot Springs trip, with a warm pool that has a ramp and handrails, and our island day trip, which is mostly by vehicle with short, unhurried stops. Every tour can be adjusted: shorter walks, more rest stops, a slower pace. If you need a specific type of vehicle, tell us when you book and we'll work to arrange it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can we book at the last minute?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Often, yes. Message us on WhatsApp with your date and where you're staying, and we'll tell you what we can still do."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I book?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Use Book Now on any tour to pick your date and book online. If you would rather talk to a person, message us on WhatsApp, send an email or call +1 (939) 360-9002."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should I send you to start planning?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your dates, how many of you are coming, where you are staying and what you would love to see."
+      }
+    }
+  ]
 }
 </script>
-<link rel="stylesheet" href="styles.css?v=20261204">
-<link rel="stylesheet" href="halloween.css?v=20261113c">
 
 </head>
 
@@ -250,11 +331,6 @@ CATÁLOGO
     </div>
 
 
-    <div class="hw-tira halloween-only">
-      <strong>Halloween season</strong>
-      <p>Our Ponce Halloween Night is on for a limited time: historic Ponce at dusk, then the Haunted Manor at Castillo Serrallés.</p>
-    </div>
-
     <div class="tours-grid" data-tours-grid></div>
 
 
@@ -299,6 +375,77 @@ CATÁLOGO
       </p>
 
     </noscript>
+
+  </div>
+
+</section>
+
+<!-- ==========================================
+PREGUNTAS FRECUENTES
+
+Las mismas preguntas van en el JSON-LD del <head>:
+si se cambia un texto aquí, se cambia allí también.
+========================================== -->
+
+<section class="tours-faq" id="faq">
+
+  <div class="cierre-wrap">
+
+    <h2 class="eyebrow">Good to know</h2>
+
+    <div class="tours-faq-lista">
+
+      <details class="tours-faq-item">
+        <summary>Where do your tours start?</summary>
+        <p>Most of our day trips leave from San Juan and include pickup. Walking tours, like La Perla and Parque de Bombas in Ponce, start at a meeting point. Each tour says which one applies before you book.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Which parts of Puerto Rico do you cover?</summary>
+        <p>The whole main island: San Juan, Ponce and the south, Rincón and the west coast, El Yunque and the east, and the central mountains.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Are attraction tickets included?</summary>
+        <p>Admission to third-party attractions that sell their own tickets is a separate cost, unless the tour lists it as included. Guests who want to take part book and pay those directly with the attraction, and we plan the day so you arrive on time.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>What language are the tours in?</summary>
+        <p>English or Spanish. Tell us which one you prefer when you book.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Can you plan a private day around what we want?</summary>
+        <p>Yes. Tell us what you enjoy and how you like to travel, and we plan the day around it.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Can you plan around celiac, vegan or other dietary needs?</summary>
+        <p>Yes. Tell us about any dietary needs or allergies when you book, and we plan the day with them in mind.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Do you have options for travelers with limited mobility?</summary>
+        <p>Yes. Several of our days are easy access, like the Coamo Hot Springs trip, with a warm pool that has a ramp and handrails, and our island day trip, which is mostly by vehicle with short, unhurried stops. Every tour can be adjusted: shorter walks, more rest stops, a slower pace. If you need a specific type of vehicle, tell us when you book and we'll work to arrange it.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>Can we book at the last minute?</summary>
+        <p>Often, yes. Message us on WhatsApp with your date and where you're staying, and we'll tell you what we can still do.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>How do I book?</summary>
+        <p>Use Book Now on any tour to pick your date and book online. If you would rather talk to a person, message us on WhatsApp, send an email or call +1 (939) 360-9002.</p>
+      </details>
+
+      <details class="tours-faq-item">
+        <summary>What should I send you to start planning?</summary>
+        <p>Your dates, how many of you are coming, where you are staying and what you would love to see.</p>
+      </details>
+
+    </div>
 
   </div>
 
@@ -350,9 +497,9 @@ async>
 
 </script>
 
-<script src="script.js?v=20261204"></script>
+<script src="script.js?v=20261213b"></script>
 
-<script src="tours.js?v=20261113c"></script>
+<script src="tours.js?v=20261213b"></script>
 
 </body>
 
