@@ -35,7 +35,7 @@ Hoy la página funciona, pero cada servicio es un bloque largo de texto con foto
 | Nombre | Nativo Experience Puerto Rico |
 | Sitio | nativoexperiencepuertorico.com |
 | Redes | @nativoexperiencepr |
-| Contacto | info@nativotourspr.com · +1 (939) 360-9002 · WhatsApp |
+| Contacto | info@nativoexperiencepuertorico.com · +1 (939) 360-9002 · WhatsApp |
 | Símbolo | Tortuga (resiliencia y diversidad cultural de Puerto Rico) |
 | Tagline | Local guides. Real places. A deeper way to experience Puerto Rico. |
 | Idioma de la web | Inglés, con palabras en español como toque cultural |

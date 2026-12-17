@@ -61,7 +61,7 @@ Antes Let's Plan y el pie repetían Instagram, Tripadvisor, WhatsApp y el correo
 | Titular | `Ready to experience Puerto Rico differently?` | |
 | Párrafo | `An accessible trip or a completely customized itinerary, we'll help create unforgettable memories.` (**texto nuevo aprobado por C**) | |
 | Botón 1 | `Chat on WhatsApp`, con ícono de WhatsApp | `https://wa.me/19393609002` (pestaña nueva) |
-| Botón 2 | `Email Us` | `mailto:info@nativotourspr.com` |
+| Botón 2 | `Email Us` | `mailto:info@nativoexperiencepuertorico.com` |
 | Lista, 1 | `Call us`, con ícono de teléfono (**texto nuevo aprobado por C**) | `tel:+19393609002` |
 | Lista, 2 | `5-Star Rated Local Company`, con ícono de estrella | Reseñas de Tripadvisor (el mismo enlace de hoy, pestaña nueva) |
 | Lista, 3 | `@nativoexperiencepr`, con ícono de Instagram | `https://www.instagram.com/nativoexperiencepr/` (pestaña nueva) |
