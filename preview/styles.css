@@ -5702,12 +5702,14 @@ que se quedan como están.
 }
 
 /* El motivo de la foto, hacia el lado que no tapa el texto */
+/* Una foto puede traer su propio encuadre en style:
+   --foco en todos los anchos, --foco-movil solo en celular */
 #home .featured-tour-card .tour-card-slide{
-  object-position:75% center;
+  object-position:var(--foco,75% center);
 }
 
 #home .featured-tour-card:nth-child(even) .tour-card-slide{
-  object-position:25% center;
+  object-position:var(--foco,25% center);
 }
 
 /* Un filo entre un panel y el siguiente: foto contra foto
@@ -6060,6 +6062,14 @@ que se quedan como están.
   #home .featured-tour-card .tour-card-gallery{
     inset:0 0 auto 0;
     height:min(68svh,560px);
+  }
+
+  #home .featured-tour-card .tour-card-slide{
+    object-position:var(--foco-movil,var(--foco,75% center));
+  }
+
+  #home .featured-tour-card:nth-child(even) .tour-card-slide{
+    object-position:var(--foco-movil,var(--foco,25% center));
   }
 
   #home .tour-card-image-overlay,
