@@ -5383,11 +5383,17 @@ que se quedan como están.
 }
 
 
-/* ---------- Botones de cristal sobre oscuro ---------- */
+/* ---------- Botones de cristal sobre oscuro ----------
+   About y Contact usan los mismos: sus botones van sobre
+   fondo oscuro, como el hero del Home. WhatsApp y
+   "Browse All Tours" llevan el aqua; el correo, el blanco. */
 
 #home .hero-cta-primary,
 #home .featured-tour-card .card-button,
-#home .featured-more a{
+#home .featured-more a,
+.about-page .about-copy .button,
+.about-page .cierre-boton-blanco,
+.contact-page .cierre-boton-blanco{
   color:#ffffff;
 
   background:
@@ -5412,11 +5418,15 @@ que se quedan como están.
 #home .featured-more a:link,
 #home .featured-more a:visited,
 #home .featured-tour-card .card-button:link,
-#home .featured-tour-card .card-button:visited{
+#home .featured-tour-card .card-button:visited,
+.about-page .about-copy .button:link,
+.about-page .about-copy .button:visited{
   color:#ffffff;
 }
 
-#home .hero-cta-secondary{
+#home .hero-cta-secondary,
+.about-page .cierre-boton-contorno,
+.contact-page .cierre-boton-contorno{
   color:#ffffff;
 
   background:
@@ -5438,7 +5448,10 @@ que se quedan como están.
 /* Al pasar el ratón el vidrio se llena un poco más */
 #home .hero-cta-primary:hover,
 #home .featured-tour-card .card-button:hover,
-#home .featured-more a:hover{
+#home .featured-more a:hover,
+.about-page .about-copy .button:hover,
+.about-page .cierre-boton-blanco:hover,
+.contact-page .cierre-boton-blanco:hover{
   color:#ffffff;
 
   background:
@@ -5447,7 +5460,9 @@ que se quedan como están.
     rgba(133,206,209,.6);
 }
 
-#home .hero-cta-secondary:hover{
+#home .hero-cta-secondary:hover,
+.about-page .cierre-boton-contorno:hover,
+.contact-page .cierre-boton-contorno:hover{
   color:#ffffff;
 
   background:
