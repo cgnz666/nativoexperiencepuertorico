@@ -3,7 +3,8 @@
 #
 # Cada hora baja las boyas de NOAA (NDBC) y, cuando hay un
 # ciclo nuevo, el pronóstico de olas de NOAA (malla GFS-Wave), el
-# viento del NWS y las mareas de NOAA CO-OPS. Solo fuentes
+# viento del NWS, las mareas de NOAA CO-OPS y, una vez al día, las
+# corrientes del modelo RTOFS de NOAA. Solo fuentes
 # públicas del gobierno de EE. UU. Guarda todo en waves-data/
 # y la página lee esos archivos. No usa credenciales.
 # ==========================================
@@ -35,11 +36,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar lector de mallas (pygrib)
-        run: pip install --quiet numpy pygrib
+      - name: Instalar lectores de mallas (pygrib y h5py)
+        run: pip install --quiet numpy pygrib h5py
 
       - name: Descargar boyas, olas, viento y mareas
         run: python3 scripts/update-waves.py
+
+      # Corrientes del modelo RTOFS de NOAA: una corrida al día. Si falla, se queda
+      # el archivo anterior y el resto del reporte se publica igual.
+      - name: Descargar corrientes (RTOFS)
+        continue-on-error: true
+        run: python3 scripts/update-currents.py
 
       - name: Publicar si algo cambió
         run: |

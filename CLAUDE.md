@@ -224,11 +224,15 @@ Cuando C corrija algo, agregar aquí la regla si vale más allá de ese caso: si
 ## 6. Sección Waves (`waves.html`)
 
 Archivos: `waves.html`, `waves.js`, `waves.css`, `assets/d3.min.js`,
-`scripts/update-waves.py` y `waves-data/` (JSON generados).
+`scripts/update-waves.py`, `scripts/update-currents.py`,
+`assets/waves/pr-costa.json` (costa de Natural Earth, dominio público) y
+`waves-data/` (JSON generados).
 
 - **Solo fuentes de dominio público de NOAA/NWS:** boyas NDBC, modelo
   GFS-Wave (`nomads.ncep.noaa.gov`, mallas GRIB2 leídas con `pygrib`),
-  viento de `api.weather.gov` y mareas de NOAA CO-OPS. No reintroducir
+  viento de `api.weather.gov`, mareas de NOAA CO-OPS y corrientes del modelo
+  RTOFS Global (copia de NOAA Open Data en AWS, `noaa-nws-rtofs-pds`, leída
+  por rangos con `h5py`: solo la caja de Puerto Rico). No reintroducir
   surf-forecast.com ni otro proveedor sin revisar sus términos: los de
   surf-forecast prohíben el uso comercial, y Open-Meteo gratis es no
   comercial. El sitio es de un negocio y es público.

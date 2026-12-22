@@ -77,8 +77,10 @@ BREAKS = [
  ('Marias', "Maria's", 'Rincón', 'West', 18.336, -67.257), ('Gas-Chambers', 'Gas Chambers', 'Aguadilla', 'West', 18.485, -67.169),
  ('Crash-Boat', 'Crash Boat', 'Aguadilla', 'West', 18.456, -67.165), ('Wilderness', 'Wilderness', 'Aguadilla', 'Northwest', 18.489, -67.163),
  ('Middles', 'Middles', 'Isabela', 'Northwest', 18.512, -67.048), ('Jobos', 'Jobos', 'Isabela', 'Northwest', 18.511, -67.052),
- ('Los-Tubos', 'Los Tubos', 'Manatí', 'North', 18.480, -66.509), ('Pine-Grove', 'Pine Grove', 'Carolina', 'North', 18.454, -65.964),
- ('El-Escambron', 'El Escambrón', 'San Juan', 'North', 18.468, -66.084), ('Luquillo-La-Selva', 'Luquillo La Selva', 'Luquillo', 'Northeast', 18.387, -65.713),
+ ('Guajataca', 'Guajataca', 'Quebradillas', 'Northwest', 18.489, -66.959), ('Puerto-Hermina', 'Puerto Hermina', 'Quebradillas', 'Northwest', 18.483, -66.903),
+ ('Los-Tubos', 'Los Tubos', 'Manatí', 'North', 18.480, -66.509), ('Kikitas', 'Kikitas', 'Dorado', 'North', 18.480, -66.260), ('Pine-Grove', 'Pine Grove', 'Carolina', 'North', 18.454, -65.964),
+ ('El-Escambron', 'El Escambrón', 'San Juan', 'North', 18.468, -66.084),
+ ('Aviones', 'Aviones', 'Loíza', 'North', 18.451, -65.958), ('Tocones', 'Tocones', 'Loíza', 'North', 18.452, -65.956), ('Luquillo-La-Selva', 'Luquillo La Selva', 'Luquillo', 'Northeast', 18.387, -65.713),
  ('Luquillo-La-Pared', 'Luquillo La Pared', 'Luquillo', 'Northeast', 18.385, -65.726), ('Palmas-Del-Mar', 'Palmas del Mar', 'Humacao', 'East', 18.084, -65.828),
  ('Playa-El-Cocal', 'Playa El Cocal', 'Yabucoa', 'Southeast', 18.047, -65.818), ('Pozuelo', 'Pozuelo', 'Guayama', 'South', 17.957, -66.150),
  ('Inches', 'Inches', 'Patillas', 'South', 17.966, -66.010), ('Playa-Ballena', 'Playa Ballena', 'Guánica', 'South', 17.950, -66.860)]
@@ -194,7 +196,9 @@ except Exception as e:
 
 # Las olas pesan ~30 archivos pequeños: se vuelve a armar todo (olas, viento y mareas juntos, para que cuadren)
 # solo con un ciclo nuevo del modelo, cada 6 h. Si el ciclo es el mismo se espera hasta que lo guardado tenga 5.5 h.
-if cycle is not None and cyc_str == cycle_prev and pron_prev is not None:
+# si a lo guardado le falta alguna playa de BREAKS (porque se añadió), se rehace aunque el ciclo sea el mismo
+missing = pron_prev is not None and bool({b[0] for b in BREAKS} - {r['slug'] for r in pron_prev})
+if cycle is not None and cyc_str == cycle_prev and pron_prev is not None and not missing:
     age = (now - dt.datetime.strptime(load('status.json', {}).get('forecast_fetched', '2000-01-01T00:00:00Z'), '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)).total_seconds() / 3600
     if age < 5.5: cycle = 'skip'
 if cycle == 'skip':
