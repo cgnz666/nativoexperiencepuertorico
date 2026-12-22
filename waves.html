@@ -36,8 +36,8 @@ rel="stylesheet">
 
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=20260924a">
 <link rel="apple-touch-icon" href="assets/favicon-180.png?v=20260924a">
-<link rel="stylesheet" href="styles.css?v=20261222a">
-<link rel="stylesheet" href="waves.css?v=20261217a">
+<link rel="stylesheet" href="styles.css?v=20261222b">
+<link rel="stylesheet" href="waves.css?v=20261222b">
 
 </head>
 
@@ -137,6 +137,11 @@ rel="stylesheet">
     <div class="ol-bbox" id="mejor-hora" data-draw="best" style="min-height:420px;display:flex;flex-direction:column;gap:14px">—</div>
   </section>
 
+  <section class="ol-cpanel" aria-labelledby="h-corrientes">
+    <div><h2 id="h-corrientes">Ocean currents around the island</h2><p class="ol-sub">Where the surface water is flowing and how fast, from the NOAA ocean model, every 6 hours for the coming days. Move the bar or press play to watch it change.</p></div>
+    <div class="ol-currents" id="corrientes" data-draw="currents" style="min-height:420px"></div>
+  </section>
+
   <section aria-labelledby="h-entra">
     <h2 id="h-entra">How the wave reaches the beach</h2>
     <p class="ol-sub">The seabed changes the wave: in shallow water it slows down, gets shorter, grows and finally breaks. Here you see it with the real seabed of each beach and the current forecast.</p>
@@ -171,8 +176,9 @@ rel="stylesheet">
     <p>The buoys measure offshore. The forecast is the NOAA GFS-Wave model (WaveWatch III), a grid of about 18 km, read at the exact spot of each beach (cells over land are skipped and the nearest sea cells are used). The wave period is the model's mean period converted to the peak period the buoys report. The model sees the open sea, not the reef or the cove, and it can run higher or lower than what the buoy measures (see the accuracy history). Only the Rincón and Arecibo buoys measure waves; San Juan, Ponce and Vieques report wind only. For high surf or rip current warnings, check the National Weather Service in San Juan. Times are Puerto Rico time.</p>
     <p>Wave power: the energy carried by each meter of wave front, in kilowatts per meter (kW/m), worked out from the forecast height and period (a small wave with a long period can push harder than a big, short one). Labels on this page: weak under 3 kW/m, solid 3 to 10, strong 10 to 30 and very strong over 30. Tide: predicted times and heights from the NOAA tide stations nearest to each beach (Mayagüez, Aguadilla, Arecibo, San Juan and others), measured from the average lowest tide. Wind: National Weather Service forecast for each beach. In Puerto Rico the tide rises and falls only a few decimeters, but it changes how much water is over the bottom, so it moves the spot where the wave breaks.</p>
     <p>The animation draws the waves with the height to scale (the same in all of them), one cycle per period and the direction they come from. It is an illustration made from the data, not a real picture of the sea.</p>
+    <p>Currents: the NOAA RTOFS Global ocean model (HYCOM), a grid of about 9 km, at the sea surface, every 6 hours for 7 days. It runs once a day. The arrows point to where the water is going. The model sees the open sea: it does not resolve rip currents, reefs or the water right at the shoreline, and the value shown for each beach is the nearest sea cell of the model.</p>
   </details>
-  <p class="ol-src">All data comes from the U.S. government (NOAA), public domain: <a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">National Data Buoy Center</a> (buoys, with CariCOOS), the <a href="https://polar.ncep.noaa.gov/waves/" target="_blank" rel="noopener">NOAA/NCEP GFS-Wave model</a> (wave forecast), the <a href="https://www.weather.gov/sju/" target="_blank" rel="noopener">National Weather Service in San Juan</a> (wind forecast) and <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides &amp; Currents</a> (tide predictions). Playa Machuca and Secret Spot use the forecast of the nearest beach (Los Tubos, about 5 km to the east, and Middles, about 500 m to the east). The best time is chosen between the morning and afternoon forecast: it scores wave size, period and wind (offshore wind helps surfing, onshore wind breaks the wave up) and, for swimming, the calmest sea and wind. Seabed: NOAA coastal relief model (NCEI), measured along a straight line from each beach out to sea. To understand how the seabed affects the wave we consulted studies from the USGS and CariCOOS. This page is informational and not an official forecast.</p>
+  <p class="ol-src">All data comes from the U.S. government (NOAA), public domain: <a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">National Data Buoy Center</a> (buoys, with CariCOOS), the <a href="https://polar.ncep.noaa.gov/waves/" target="_blank" rel="noopener">NOAA/NCEP GFS-Wave model</a> (wave forecast), the <a href="https://www.weather.gov/sju/" target="_blank" rel="noopener">National Weather Service in San Juan</a> (wind forecast) <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides &amp; Currents</a> (tide predictions) and the <a href="https://polar.ncep.noaa.gov/global/" target="_blank" rel="noopener">NOAA/NCEP RTOFS Global ocean model</a> (currents, read from NOAA Open Data on AWS). The coastline on the currents map is from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, public domain. Playa Machuca and Secret Spot use the forecast of the nearest beach (Los Tubos, about 5 km to the east, and Middles, about 500 m to the east). The best time is chosen between the morning and afternoon forecast: it scores wave size, period and wind (offshore wind helps surfing, onshore wind breaks the wave up) and, for swimming, the calmest sea and wind. Seabed: NOAA coastal relief model (NCEI), measured along a straight line from each beach out to sea. To understand how the seabed affects the wave we consulted studies from the USGS and CariCOOS. This page is informational and not an official forecast.</p>
 </div>
 
 
@@ -217,7 +223,7 @@ rel="stylesheet">
 </footer>
 
 <script src="assets/d3.min.js"></script>
-<script src="waves.js?v=20261217a"></script>
+<script src="waves.js?v=20261222b"></script>
 <script src="script.js?v=20261222a"></script>
 
 <script src="tours.js?v=20261217a"></script>
