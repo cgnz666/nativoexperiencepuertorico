@@ -965,7 +965,7 @@ dash.calc('histSum', {
   };
   const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
   let coastP = null;
-  const coast = () => coastP || (coastP = fetch('assets/waves/pr-costa.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
+  const coast = () => coastP || (coastP = fetch('/assets/waves/pr-costa.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
 
   dash.draw('currents', {
     mount(el) {
