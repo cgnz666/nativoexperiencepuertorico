@@ -169,6 +169,7 @@ dash.calc('entry', {
       const f = fnow.find((x) => x.slug === slug);
       if (!f) return null;
       const pr = by[slug].slice().sort((a, b) => a.dist_km - b.dist_km);
+      if (pr.length < 10) return null;   // solo orientación (arrecifes donde el perfil no es fiable): no se simula
       const depthAt = (x) => {
         if (x <= pr[0].dist_km) return Math.max(0, -pr[0].z_m);
         for (let i = 1; i < pr.length; i++) {
@@ -372,10 +373,11 @@ dash.calc('histSum', {
   /* ---------- Escenario: olas animadas con el pronóstico ---------- */
   dash.draw('stage', {
     mount(el) {
-      const S = { slug: null, idx: null, rows: [], slots: [], breaks: [], pairs: {}, nowIdx: 0, playing: false, phase: 0, phaseB: 0, last: 0, cur: { ft: 2, per: 7, dir: 1, wind: 0, bft: 0, bper: 7, bA: 0 }, tgt: null, raf: 0, timer: 0 };
+      const S = { slug: null, idx: null, rows: [], slots: [], breaks: [], pairs: {}, nowIdx: 0, playing: false, phase: 0, phaseB: 0, last: 0, cur: { ft: 2, per: 7, dir: 1, wind: 0, wx: 0, bft: 0, bper: 7, bA: 0 }, tgt: null, raf: 0, timer: 0 };
       S.chips = mk('div', null, 'ol-chips'); S.chips.setAttribute('role', 'group'); S.chips.setAttribute('aria-label', 'Choose a beach');
       S.read = mk('div', null, 'ol-read'); S.read.setAttribute('aria-live', 'polite');
-      S.cv = mk('div', null, 'ol-cv'); S.canvas = document.createElement('canvas'); S.canvas.setAttribute('role', 'img'); S.canvas.setAttribute('aria-label', 'Animated waves showing the height, period and direction of the forecast for the chosen beach'); S.cv.append(S.canvas);
+      S.cv = mk('div', null, 'ol-cv'); S.canvas = document.createElement('canvas');
+      S.windEl = mk('div', null, 'ol-wind'); S.canvas.setAttribute('role', 'img'); S.canvas.setAttribute('aria-label', 'Animated waves showing the height, period and direction of the forecast for the chosen beach'); S.cv.append(S.canvas);
       // Leyenda: un dibujo pequeño de cada marca de la animación y qué significa
       const key = mk('div', null, 'ol-key');
       const kItem = (cls, title, text) => { const r = mk('div', null, 'ol-kitem'); const t = mk('p'); t.append(mk('b', title), ' ' + text); r.append(mk('i', null, cls), t); return r; };
@@ -384,6 +386,7 @@ dash.calc('histSum', {
         kItem('d', 'Buoy.', 'Dashed line: what the nearest buoy measured. It shows only at the time of the latest reading.'),
         kItem('foam', 'Glow on the crest.', 'Foam on the tops of the tallest waves in each set. It gets brighter as the waves get bigger.'),
         kItem('spray', 'Small white dots.', 'Spray coming off the crest. It drifts the way the swell is heading and flies farther with more wind.'),
+        kItem('wind', 'Wind.', 'The compass in the top corner points to where the wind is blowing, with north up, and says if it blows from land (offshore), from the sea (onshore) or along the coast. The faint streaks in the sky move with it: in the drawing, left is west and right is east.'),
         kItem('rule', '2 ft ruler.', 'The gap between its two ticks equals 2 ft (61 cm) of wave height on the front row of waves. The rows behind look smaller because they are farther away.'));
       S.play = mk('button', '▶', 'ol-play'); S.play.type = 'button'; S.play.setAttribute('aria-label', 'Play the forecast for the coming days');
       S.range = document.createElement('input'); S.range.type = 'range'; S.range.min = '0'; S.range.max = '0'; S.range.step = '1'; S.range.value = '0'; S.range.className = 'ol-range'; S.range.id = 'tiempo'; S.range.setAttribute('aria-label', 'Forecast time');
@@ -391,6 +394,7 @@ dash.calc('histSum', {
       S.tideEl = mk('div', null, 'ol-tide'); S.tideEl.setAttribute('data-source', 'pronostico'); S.tideEl.setAttribute('data-field', 'tide_high_m');
       const scrub = mk('div', null, 'ol-scrub'); scrub.append(S.range, S.days);
       const ctl = mk('div', null, 'ol-ctl'); ctl.append(S.play, scrub, S.slot);
+      S.cv.append(S.windEl);
       el.replaceChildren(S.chips, S.read, S.cv, key, ctl, S.tideEl);
 
       S.events = () => { const ev = []; S.rows.forEach((q) => { if (q.slug !== S.slug) return; if (q.tide_high_t) ev.push({ t: Date.parse(q.tide_high_t), m: q.tide_high_m, k: 'alta', row: q }); if (q.tide_low_t) ev.push({ t: Date.parse(q.tide_low_t), m: q.tide_low_m, k: 'baja', row: q }); }); return ev.sort((a, b) => a.t - b.t); };
@@ -423,7 +427,7 @@ dash.calc('histSum', {
         const t = S.slots[S.idx], r = S.rows.find((x) => x.slug === S.slug && x.time === t);
         if (!r) return null;
         const pr = S.pairs[S.slug];
-        return { r, ft: r.height_ft, per: r.period_s, dir: Math.sin(((DEG[r.swell_from] ?? 0) + 180) * Math.PI / 180) >= 0 ? 1 : -1, wind: r.wind_kt, bft: pr && S.idx === S.nowIdx ? pr.buoy_ft : 0, bper: pr ? pr.buoy_period : 7, bA: pr && S.idx === S.nowIdx ? 1 : 0, pr };
+        return { r, ft: r.height_ft, per: r.period_s, dir: Math.sin(((DEG[r.swell_from] ?? 0) + 180) * Math.PI / 180) >= 0 ? 1 : -1, wind: r.wind_kt, wx: DEG[r.wind_from] == null ? 0 : Math.sin((DEG[r.wind_from] + 180) * Math.PI / 180), bft: pr && S.idx === S.nowIdx ? pr.buoy_ft : 0, bper: pr ? pr.buoy_period : 7, bA: pr && S.idx === S.nowIdx ? 1 : 0, pr };
       };
       S.readout = () => {
         const T = S.target(); if (!T) return;
@@ -439,10 +443,27 @@ dash.calc('histSum', {
         items.push(v1, v1b, v2, v4);
         if (T.pr && S.idx === S.nowIdx) { const v3 = mk('div', null, 'v'); v3.append('buoy at ' + T.pr.buoy + ': ', mk('b', f1(T.pr.buoy_ft), null, M('buoy_ft', 'buoy_station=' + T.pr.buoy_station, 'compare')), ' ft at ', mk('b', f1(T.pr.buoy_period), null, M('buoy_period', 'buoy_station=' + T.pr.buoy_station, 'compare')), ' s'); items.push(v3); }
         S.read.replaceChildren(...items);
+        S.windDraw(r);
         S.slot.textContent = slotLabel(r.time) + (S.idx === S.nowIdx ? ' (now)' : '');
         S.range.value = String(S.idx);
         S.moveTide();
         S.chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === S.slug)));
+      };
+      // brújula: la flecha apunta hacia donde va el viento; la playa mira al mar en la dirección 'bearing' del perfil del fondo
+      const TOWARD = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+      S.windDraw = (r) => {
+        const from = DEG[r.wind_from];
+        if (from == null || r.wind_kt == null) { S.windEl.replaceChildren(); return; }
+        const to = (from + 180) % 360, ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
+        sv.setAttribute('viewBox', '-22 -22 44 44'); sv.setAttribute('aria-hidden', 'true');
+        sv.innerHTML = '<circle r="20" fill="rgba(3,40,51,.55)" stroke="rgba(255,255,255,.45)"/><text y="-12" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">N</text>' +
+          '<g transform="rotate(' + to + ')"><path d="M0 -15 L5 -5 L1.6 -5 L1.6 13 L-1.6 13 L-1.6 -5 L-5 -5 Z" fill="#fff"/></g>';
+        const f = dash.data('fondo'), row = f.status === 'ok' ? f.data.find((q) => q.slug === r.slug) : null;
+        let rel = '';
+        if (row) { const d = Math.abs(((from - row.bearing + 540) % 360) - 180); rel = d <= 60 ? 'onshore, from the sea' : d >= 120 ? 'offshore, from land' : 'cross-shore, along the coast'; }   // mismo umbral que 'best' (cos > 0.5)
+        const tx = mk('div', null, 'ol-wind-t');
+        tx.append(mk('b', 'Wind ' + f1(r.wind_kt) + ' kt'), mk('span', 'blowing toward the ' + TOWARD[Math.round(to / 22.5) % 16]), ...(rel ? [mk('span', rel)] : []));
+        S.windEl.replaceChildren(sv, tx);
       };
       S.setIdx = (i) => { S.idx = Math.max(0, Math.min(S.slots.length - 1, i)); S.readout(); if (reduce) S.frame(performance.now(), true); };
       S.setSlug = (s) => { S.slug = s; S.drawTide(); S.readout(); if (reduce) S.frame(performance.now(), true); };
@@ -461,7 +482,7 @@ dash.calc('histSum', {
         const T = S.target(); const c = S.cur;
         if (T) {
           const k = once ? 1 : 1 - Math.exp(-dt * 3.2);
-          c.ft += (T.ft - c.ft) * k; c.per += (T.per - c.per) * k; c.wind += (T.wind - c.wind) * k; c.bft += (T.bft - c.bft) * k; c.bper += (T.bper - c.bper) * k; c.bA += (T.bA - c.bA) * k; c.dir += (T.dir - c.dir) * k;
+          c.ft += (T.ft - c.ft) * k; c.per += (T.per - c.per) * k; c.wind += (T.wind - c.wind) * k; c.bft += (T.bft - c.bft) * k; c.bper += (T.bper - c.bper) * k; c.bA += (T.bA - c.bA) * k; c.dir += (T.dir - c.dir) * k; c.wx += (T.wx - c.wx) * k;
         }
         S.phase += dt * c.dir * 2 * Math.PI / Math.max(3, c.per);
         S.phaseB += dt * c.dir * 2 * Math.PI / Math.max(3, c.bper);
@@ -496,6 +517,19 @@ dash.calc('histSum', {
         const sg = x.createRadialGradient(W * 0.74, H * 0.4, 0, W * 0.74, H * 0.4, H * 0.55);
         sg.addColorStop(0, 'rgba(255,238,200,.65)'); sg.addColorStop(1, 'rgba(255,238,200,0)');
         x.fillStyle = sg; x.fillRect(0, 0, W, H);
+        // viento: rayas finas que cruzan el cielo hacia donde sopla (este a la derecha), más y más rápidas con más viento
+        S.windOff = (S.windOff || 0) + dt * (14 + c.wind * 6) * c.wx;   // se acumula, como la fase de las olas, para que no brinque al cambiar el viento
+        if (c.wind > 0.5) {
+          const nW = Math.min(40, Math.round(8 + c.wind * 1.6)), spdW = 14 + c.wind * 6, lenW = 10 + Math.min(30, c.wind * 2.2), along = Math.abs(c.wx);
+          x.lineCap = 'round'; x.lineWidth = 1.5;
+          for (let q = 0; q < nW; q++) {
+            const yy = H * (0.06 + 0.3 * hash(q, 7.3)), span = W + lenW * 2;
+            const xx = ((hash(q, 1.9) * span + S.windOff * (0.6 + 0.8 * hash(q, 4.1))) % span + span) % span - lenW;
+            const L = lenW * (0.35 + 0.65 * along), a = 0.22 + 0.25 * hash(q, 2.7);
+            x.strokeStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
+            x.beginPath(); x.moveTo(xx - Math.sign(c.wx || 1) * L / 2, yy); x.lineTo(xx + Math.sign(c.wx || 1) * L / 2, yy); x.stroke();
+          }
+        }
         let front = null;
         for (let i = 0; i < NL; i++) {
           const L = surface(c.ft, c.per, S.phase, i, c.wind), f = L.f;
