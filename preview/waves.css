@@ -35,6 +35,7 @@ body.waves-page{background:#f7f4ef}
 .ol-kitem i.d::before{content:"";position:absolute;left:0;right:0;top:10px}
 .ol-kitem i.d::before{border-top:2px dashed #fff}
 .ol-kitem i.foam::before{content:"";position:absolute;left:5px;top:1px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.55) 30%,rgba(255,255,255,0) 70%)}
+.ol-kitem i.spray::before{content:"";position:absolute;left:8px;top:12px;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:7px -5px 0 0 rgba(255,255,255,.8),13px 1px 0 -.5px rgba(255,255,255,.6),4px -9px 0 -.5px rgba(255,255,255,.7)}
 .ol-kitem i.wind::before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75)}
 .ol-kitem i.wind::after{content:"";position:absolute;left:9px;top:2px;border-bottom:9px solid #fff;border-left:3.5px solid transparent;border-right:3.5px solid transparent;transform:rotate(-60deg);transform-origin:50% 100%}
 /* Brújula del viento encima de la animación */
@@ -94,6 +95,7 @@ body.waves-page{background:#f7f4ef}
 .ol-slot{font-size:13px;color:#d5edf2;min-width:8.5rem;text-align:right;font-variant-numeric:tabular-nums}
 .ol h2{font-size:1.35rem;font-weight:800;letter-spacing:-.01em;margin:0;color:var(--oc)}
 .ol-sub{font-size:14px;color:var(--mu);margin:6px 0 0;line-height:1.5;max-width:46rem}
+.ol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
 .ol-rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:thin;scrollbar-color:#09a7c3 rgba(3,40,51,.1);-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .ol-rail>.ol-card{flex:0 0 min(256px,78%);scroll-snap-align:start}
 .ol-railbar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -110,6 +112,7 @@ body.waves-page{background:#f7f4ef}
 .ol-card h3 small{font-size:12px;font-weight:600;color:var(--mu)}
 .ol-beach{text-align:left;cursor:pointer;font:inherit;color:inherit}
 .ol-beach:hover{border-color:#09a7c3}
+.ol-metric{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--ln);min-width:0}
 .ol-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.1em}
 .ol-big{font-weight:800;font-size:2.3rem;line-height:1;letter-spacing:-.02em;color:var(--oc);display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .ol-big small{font-size:.95rem;font-weight:600;color:var(--tq-d);letter-spacing:0}
@@ -121,6 +124,7 @@ body.waves-page{background:#f7f4ef}
 .ol-bar{height:8px;border-radius:4px;background:rgba(3,40,51,.09);overflow:hidden}
 .ol-bar i{display:block;height:100%;border-radius:4px;background:var(--lv)}
 .ol-spark{width:100%;height:44px;display:block}
+.ol-none{font-size:14px;color:var(--mu);margin:0;padding-top:12px;border-top:1px solid var(--ln);line-height:1.45}
 .ol-cmprow{display:grid;grid-template-columns:5.5rem 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
 .ol-cmprow b{color:var(--oc);font-size:1.05rem}
 .ol-cmprow .ol-bar{height:12px;border-radius:6px}
@@ -140,17 +144,15 @@ body.waves-page{background:#f7f4ef}
 .ol-err{color:var(--mu);font-size:14px;margin:0}
 .ol details{font-size:14px;color:var(--mu)}
 .ol summary{cursor:pointer;color:var(--oc);font-weight:800}
-.ol-entry [hidden]{display:none!important}
-.ol details ul{margin:10px 0 0;padding-left:1.2em;max-width:46rem;line-height:1.55;display:grid;gap:4px}
-.ol details a{color:var(--tq-d)}
-.ol-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.ol-tabs button{border:1px solid var(--ln);background:#fff;color:var(--oc);font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
-.ol-tabs button[aria-selected="true"]{background:#09a7c3;border-color:#09a7c3;color:#fff}
-.ol-tabs button:focus-visible{outline:3px solid #067b92;outline-offset:2px}
+.ol details p{margin:8px 0 0;max-width:46rem;line-height:1.55}
+.ol-src{font-size:12px;color:var(--mu);margin:0;line-height:1.6}
+.ol-src a{color:var(--tq-d)}
 
 .ol-chips-l{display:flex;flex-wrap:wrap;gap:8px}
 .ol-chip-l{border:1px solid var(--ln);background:#fff;color:var(--oc);font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
+.ol-chip-l small{font-weight:400;color:var(--mu);margin-left:6px}
 .ol-chip-l[aria-pressed="true"]{background:#09a7c3;border-color:#09a7c3;color:#fff}
+.ol-chip-l[aria-pressed="true"] small{color:#e6fbff}
 .ol-chip-l:focus-visible{outline:3px solid #067b92;outline-offset:2px}
 .ol-eread{display:flex;flex-direction:column;gap:8px}
 .ol-eread .nm{font-size:1.4rem;font-weight:800;color:var(--oc);letter-spacing:-.01em}
@@ -228,6 +230,7 @@ body.waves-page{background:#f2fbfb}
 .ol-chip:focus-visible,.ol-play:focus-visible,.ol-range:focus-visible,.ol-beach:focus-visible{outline-color:var(--aqua-claro)}
 
 .ol-chip-l[aria-pressed="true"],.ol-seg button[aria-pressed="true"]{background:var(--aqua);border-color:var(--aqua-hondo);color:var(--oc)}
+.ol-chip-l[aria-pressed="true"] small{color:var(--oc)}
 .ol-play:hover{background:var(--aqua-claro)}
 
 /* Títulos como los del sitio: Manrope 800 apretado y un bloque aqua encima */
@@ -243,6 +246,11 @@ body.waves-page{background:#f2fbfb}
 .ol-brow:first-child{border-color:var(--aqua-hondo);box-shadow:0 0 0 3px rgba(133,206,209,.35)}
 .ol-bar i,.ol-cmprow .ol-bar i{background:var(--aqua-hondo)}
 .lv0,.lv1{--lv:var(--aqua-hondo)}
+
+/* Franja aqua con tinta oscura, como "Choose your adventure" */
+.ol-band{background:var(--aqua);color:var(--oc);border-radius:22px;padding:clamp(18px,3vw,28px) clamp(20px,3.5vw,36px);display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center;justify-content:space-between}
+.ol-band strong{font-size:clamp(1.1rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.02em}
+.ol-band span{font-size:14px;font-weight:600}
 
 /* Cabecera abierta de borde a borde: el fondo y la gráfica ocupan todo el ancho;
    el texto sigue alineado a la misma columna que el resto de la página */

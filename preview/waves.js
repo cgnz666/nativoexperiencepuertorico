@@ -150,7 +150,7 @@ dash.calc('compare', {
       if (i < 1) return null;                       // la lectura de la boya queda fuera del pronóstico guardado
       const a = s[i - 1], c = s[i], k = (t - a.t) / (c.t - a.t);
       const fh = Math.round((a.height_ft + (c.height_ft - a.height_ft) * k) * 10) / 10, fp = Math.round((a.period_s + (c.period_s - a.period_s) * k) * 10) / 10;
-      return { buoy_station: st, buoy: b.name, slug, buoy_ft: b.wave_ft, fc_ft: fh, buoy_period: b.period_s, fc_period: fp, diff_ft: Math.round((fh - b.wave_ft) * 10) / 10, diff_period: Math.round((fp - b.period_s) * 10) / 10 };
+      return { buoy_station: st, buoy: b.name, slug, break: 'the forecast at the buoy', town: 'Same spot, same hour', buoy_ft: b.wave_ft, fc_ft: fh, buoy_period: b.period_s, fc_period: fp, diff_ft: Math.round((fh - b.wave_ft) * 10) / 10, diff_period: Math.round((fp - b.period_s) * 10) / 10 };
     }).filter(Boolean);
   }
 });
@@ -249,13 +249,13 @@ dash.calc('best', {
       ['surf', 'swim'].forEach((mode) => {
         const sl = g.slots.map((q) => ({ q, sc: mode === 'surf' ? surf(q) : swim(q) })).sort((a, b) => b.sc - a.sc || (a.q.part === 'morning' ? -1 : 1));
         const best = sl[0], oth = sl[1] || null, q = best.q;
-        let reason = 'Only time left';
+        let reason = 'It is the only time left';
         if (oth) {
           const o = oth.q;
-          reason = Math.abs(best.sc - oth.sc) < 8 ? 'Same all day' : q.wind_kt <= o.wind_kt - 3 ? 'Less wind' : mode === 'surf' && q.off - o.off > 0.4 ? 'More offshore wind' : q.height_ft >= o.height_ft + 0.5 ? (mode === 'surf' ? 'Bigger waves' : 'Bigger waves, take care') : 'Calmer water';
-          if (mode === 'swim' && q.height_ft <= o.height_ft - 0.5 && reason === 'Calmer water') reason = 'Smaller waves';
+          reason = Math.abs(best.sc - oth.sc) < 8 ? 'Morning and afternoon look alike' : q.wind_kt <= o.wind_kt - 3 ? 'With less wind' : mode === 'surf' && q.off - o.off > 0.4 ? 'With more offshore wind' : q.height_ft >= o.height_ft + 0.5 ? (mode === 'surf' ? 'With bigger waves' : 'With bigger waves, take care') : 'With calmer water';
+          if (mode === 'swim' && q.height_ft <= o.height_ft - 0.5 && reason === 'With calmer water') reason = 'With smaller waves';
         }
-        if (mode === 'surf' && q.ex < 0.8) reason = 'Sheltered: smaller than forecast';
+        if (mode === 'surf' && q.ex < 0.8) reason = 'Faces away from the swell: less surf arrives than forecast';
         out.push({ slug: g.slug, name: info[g.slug].name, town: info[g.slug].town, order: order[g.slug], date: g.date, mode, part: q.part, height_ft: q.height_ft, period_s: q.period_s, wind_kt: Math.round(q.wind_kt * 10) / 10, wind_from: q.wind_from, wind_kind: q.off > 0.5 ? 'offshore' : q.off < -0.5 ? 'onshore' : 'cross-shore', power_kw: q.power_kw, score: best.sc, rating: rate[mode](best.sc, q), reason });
       });
     });
@@ -287,15 +287,12 @@ dash.calc('hist', {
 
 dash.calc('histSum', {
   title: 'Forecast accuracy summary',
-  description: 'Per buoy, over the last 7 days: how many readings could be compared and the average absolute error (mae_ft).',
+  description: 'Per buoy: how many readings could be compared, the average absolute error (mae_ft) and whether the forecast tended to run high (+) or low (-) (bias_ft).',
   inputs: ['hist'],
-  fn: (h) => {
-    const cut = Math.max(...h.map((x) => Date.parse(x.time)), 0) - 7 * 24 * 3600e3;   // la misma ventana de 7 días que la gráfica
-    return ['Rincón', 'Arecibo'].map((p) => {
-      const r = h.filter((x) => x.pair === p && x.err_ft != null && Date.parse(x.time) >= cut), n = r.length;
-      return { pair: p, n, mae_ft: n ? Math.round(r.reduce((a, x) => a + Math.abs(x.err_ft), 0) / n * 10) / 10 : null };
-    });
-  }
+  fn: (h) => [['Rincón', 'Domes'], ['Arecibo', 'Los Tubos']].map(([p, b]) => {
+    const r = h.filter((x) => x.pair === p && x.err_ft != null), n = r.length;
+    return { pair: p, beach: b, n, mae_ft: n ? Math.round(r.reduce((a, x) => a + Math.abs(x.err_ft), 0) / n * 10) / 10 : null, bias_ft: n ? Math.round(r.reduce((a, x) => a + x.err_ft, 0) / n * 10) / 10 : null };
+  })
 });
 
 (function () {
@@ -308,11 +305,10 @@ dash.calc('histSum', {
   const local = (t) => new Date(Date.parse(t) - 4 * 3600e3);
   const hm = (d) => { const h = d.getUTCHours(); return ((h % 12) || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
   const f1 = (n) => d3.format('.1f')(n);
-  const proxyTxt = (o) => (o.proxy_km < 1 ? Math.round(o.proxy_km * 1000) + ' m' : o.proxy_km + ' km');
+  const proxyTxt = (o) => 'about ' + (o.proxy_km < 1 ? Math.round(o.proxy_km * 1000) + ' m' : o.proxy_km + ' km') + ' to the ' + o.proxy_dir;
   const FLV = { 'Weak': 0, 'Solid': 1, 'Strong': 2, 'Very strong': 3 };
   const forceOf = (k) => (k == null ? null : k < 3 ? 'Weak' : k < 10 ? 'Solid' : k < 30 ? 'Strong' : 'Very strong');
   const hmIso = (ms) => hm(new Date(ms - 4 * 3600e3));
-  const short = (o) => (o.name.startsWith(o.town + ' ') ? o.name.slice(o.town.length + 1) : o.name);   // 'Luquillo La Selva' en Luquillo pasa a 'La Selva'
   const slotLabel = (t) => { const d = local(t); return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' · ' + (PARTS[d.getUTCHours()] || hm(d)); };
 
   const enc = (v) => String(v).replace(/[%&=]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
@@ -357,18 +353,21 @@ dash.calc('histSum', {
   document.querySelectorAll('[data-rail]').forEach((b) => b.addEventListener('click', () => { const rail = document.getElementById('playas'); if (rail) rail.scrollBy({ left: +b.dataset.rail * Math.max(240, rail.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' }); }));
 
   dash.draw('headline', (el) => {
-    const n = dash.data('fnow');
-    if (!state(el, n, 'the forecast')) return;
+    const c = dash.data('compare'), n = dash.data('fnow');
+    if (!state(el, c, 'the readings') || n.status !== 'ok') return;
+    const parts = [];
+    const r = c.data.find((x) => x.buoy_station === '41115');
+    if (r) parts.push('At Rincón the buoy reads ', mk('b', f1(r.buoy_ft) + ' ft', null, M('buoy_ft', 'buoy_station=41115', 'compare')), ' and the NOAA wave model forecasts ', mk('b', f1(r.fc_ft) + ' ft', null, M('fc_ft', 'buoy_station=41115', 'compare')), ' at the buoy position for the same hour. ');
     const top = n.data.slice().sort((a, b) => b.height_ft - a.height_ft)[0];
-    if (top) el.replaceChildren('Biggest sea right now: ', mk('b', short(top), null, M('name', 'slug=' + top.slug, 'fnow')), ', ' + top.town + ', ', mk('b', f1(top.height_ft) + ' ft', null, M('height_ft', 'slug=' + top.slug, 'fnow')), ' every ', mk('b', top.period_s + ' s', null, M('period_s', 'slug=' + top.slug, 'fnow')), '.');
+    if (top) parts.push('The beach with the biggest sea right now is ', mk('b', top.name, null, M('name', 'slug=' + top.slug, 'fnow')), ', at ', mk('b', f1(top.height_ft) + ' ft', null, M('height_ft', 'slug=' + top.slug, 'fnow')), ' every ', mk('b', top.period_s + ' s', null, M('period_s', 'slug=' + top.slug, 'fnow')), '.');
+    el.replaceChildren(...parts);
   });
 
   dash.draw('asof', (el) => {
     const g = dash.data('latest');
     if (g.status !== 'ok' || !g.data.length) { el.textContent = '—'; return; }
     const d = local(g.data.map((r) => r.time).sort().pop());
-    el.replaceChildren('Updated hourly · Buoys: ' + DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ', ' + hm(d), mk('span', null, null), ' · Puerto Rico time');
-    el.children[0].id = 'asof-run'; if (window.olRun) el.children[0].textContent = window.olRun;
+    el.replaceChildren('Latest buoy reading: ' + DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ', ' + hm(d) + ' (Puerto Rico time)');
   });
 
   /* ---------- Escenario: olas animadas con el pronóstico ---------- */
@@ -383,11 +382,12 @@ dash.calc('histSum', {
       const key = mk('div', null, 'ol-key');
       const kItem = (cls, title, text) => { const r = mk('div', null, 'ol-kitem'); const t = mk('p'); t.append(mk('b', title), ' ' + text); r.append(mk('i', null, cls), t); return r; };
       key.append(
-        kItem('ln', 'Waves.', 'NOAA forecast for this beach. Height is the average of the biggest third, so some waves are bigger.'),
-        kItem('d', 'Buoy.', 'Latest reading, at beaches near a buoy and only for now.'),
-        kItem('foam', 'Foam and spray.', 'Brighter and farther with bigger waves and more wind.'),
-        kItem('wind', 'Wind.', 'The arrow shows where it blows, north up.'),
-        kItem('rule', '2 ft ruler.', 'Scale for the front row of waves.'));
+        kItem('ln', 'Waves.', 'The waves are drawn from the NOAA wave model forecast for the chosen beach: height, period and direction. The height is the significant height: the average of the highest third of the waves, so single waves can be bigger.'),
+        kItem('d', 'Buoy.', 'Dashed line: what the nearest buoy measured. It shows only at the time of the latest reading.'),
+        kItem('foam', 'Glow on the crest.', 'Foam on the tops of the tallest waves in each set. It gets brighter as the waves get bigger.'),
+        kItem('spray', 'Small white dots.', 'Spray coming off the crest. It drifts the way the swell is heading and flies farther with more wind.'),
+        kItem('wind', 'Wind.', 'The compass in the top corner points to where the wind is blowing, with north up, and says if it blows from land (offshore), from the sea (onshore) or along the coast. The faint streaks in the sky move with it: in the drawing, left is west and right is east.'),
+        kItem('rule', '2 ft ruler.', 'The gap between its two ticks equals 2 ft (61 cm) of wave height on the front row of waves. The rows behind look smaller because they are farther away.'));
       S.play = mk('button', '▶', 'ol-play'); S.play.type = 'button'; S.play.setAttribute('aria-label', 'Play the forecast for the coming days');
       S.range = document.createElement('input'); S.range.type = 'range'; S.range.min = '0'; S.range.max = '0'; S.range.step = '1'; S.range.value = '0'; S.range.className = 'ol-range'; S.range.id = 'tiempo'; S.range.setAttribute('aria-label', 'Forecast time');
       S.days = mk('div', null, 'ol-days'); S.slot = mk('div', '—', 'ol-slot');
@@ -432,14 +432,16 @@ dash.calc('histSum', {
       S.readout = () => {
         const T = S.target(); if (!T) return;
         const r = T.r, w = 'slug=' + r.slug + '&time=' + r.time;
-        const nm = mk('div', null, 'nm'); nm.append(short(r), mk('small', r.town + ' · ' + slotLabel(r.time) + (r.proxy ? ' · ' + r.proxy + ' forecast' : '')));
+        const nm = mk('div', null, 'nm'); nm.append(r.name, mk('small', r.town + ' · ' + slotLabel(r.time) + (r.proxy ? ' · forecast for ' + r.proxy : '')));
         const items = [nm];
         const v1 = mk('div', null, 'v'); v1.append(mk('b', f1(r.height_ft), null, M('height_ft', w, 'pronostico')), ' ft at ', mk('b', String(r.period_s), null, M('period_s', w, 'pronostico')), ' s from ', mk('span', r.swell_from, null, M('swell_from', w, 'pronostico')));
+        const v2 = mk('div', null, 'v'); v2.append('wind ', mk('b', f1(r.wind_kt), null, M('wind_kt', w, 'pronostico')), ' kt from ', mk('span', r.wind_from, null, M('wind_from', w, 'pronostico')));
         const v1b = mk('div', null, 'v'); v1b.append('power ', mk('b', f1(r.power_kw) + ' kW/m', null, M('power_kw', w, 'pronostico')), ' (' + forceOf(r.power_kw).toLowerCase() + ')');
         const ev = S.events(), tt = Date.parse(r.time), Lv = S.levelAt(ev, tt), nh = ev.find((e) => e.t > tt && e.k === 'alta'), nl = ev.find((e) => e.t > tt && e.k === 'baja');
         const v4 = mk('div', null, 'v'); v4.append('tide ' + (Lv ? (Lv.rising ? 'rising' : 'falling') : '—'));
         [nh, nl].filter(Boolean).sort((a, b) => a.t - b.t).forEach((e) => { const wh = 'slug=' + e.row.slug + '&time=' + e.row.time; v4.append(' · ' + (e.k === 'alta' ? 'high' : 'low') + ' ', mk('b', hmIso(e.t), null, M(e.k === 'alta' ? 'tide_high_t' : 'tide_low_t', wh, 'pronostico')), ' (', mk('span', e.m.toFixed(2) + ' m', null, M(e.k === 'alta' ? 'tide_high_m' : 'tide_low_m', wh, 'pronostico')), ')'); });
-        items.push(v1, v1b, v4);
+        items.push(v1, v1b, v2, v4);
+        if (T.pr && S.idx === S.nowIdx) { const v3 = mk('div', null, 'v'); v3.append('buoy at ' + T.pr.buoy + ': ', mk('b', f1(T.pr.buoy_ft), null, M('buoy_ft', 'buoy_station=' + T.pr.buoy_station, 'compare')), ' ft at ', mk('b', f1(T.pr.buoy_period), null, M('buoy_period', 'buoy_station=' + T.pr.buoy_station, 'compare')), ' s'); items.push(v3); }
         S.read.replaceChildren(...items);
         S.windDraw(r);
         S.slot.textContent = slotLabel(r.time) + (S.idx === S.nowIdx ? ' (now)' : '');
@@ -464,7 +466,7 @@ dash.calc('histSum', {
         S.windEl.replaceChildren(sv, tx);
       };
       S.setIdx = (i) => { S.idx = Math.max(0, Math.min(S.slots.length - 1, i)); S.readout(); if (reduce) S.frame(performance.now(), true); };
-      S.setSlug = (s) => { S.slug = s; window.olSlug = s; document.dispatchEvent(new CustomEvent('ol:slug', { detail: s })); S.drawTide(); S.readout(); if (reduce) S.frame(performance.now(), true); };
+      S.setSlug = (s) => { S.slug = s; S.drawTide(); S.readout(); if (reduce) S.frame(performance.now(), true); };
       S.stop = () => { S.playing = false; clearInterval(S.timer); S.play.textContent = '▶'; S.play.setAttribute('aria-label', 'Play the forecast for the coming days'); };
       S.play.onclick = () => {
         if (S.playing) { S.stop(); return; }
@@ -582,10 +584,10 @@ dash.calc('histSum', {
       const nowRow = n.data.find((r) => r.slug === order[0].slug);
       S.nowIdx = Math.max(0, S.slots.indexOf(nowRow ? nowRow.time : S.slots[0]));
       S.range.max = String(S.slots.length - 1);
-      if (S.slug == null) { S.slug = order[0].slug; window.olSlug = S.slug; }
+      if (S.slug == null) S.slug = order[0].slug;
       if (S.idx == null) S.idx = S.nowIdx;
       if (S.chips.children.length !== order.length) {
-        S.chips.replaceChildren(...order.map((o) => { const b = mk('button', short(o), 'ol-chip'); b.type = 'button'; b.dataset.slug = o.slug; b.append(mk('small', o.town)); b.onclick = () => { S.stop(); S.setSlug(o.slug); }; return b; }));
+        S.chips.replaceChildren(...order.map((o) => { const b = mk('button', o.town, 'ol-chip'); b.type = 'button'; b.dataset.slug = o.slug; b.append(mk('small', o.name)); b.onclick = () => { S.stop(); S.setSlug(o.slug); }; return b; }));
         const days = []; for (let i = 0; i < S.slots.length; i += 3) days.push(DAYS[local(S.slots[i]).getUTCDay()]);
         S.days.replaceChildren(...days.map((d) => mk('span', d)));
       }
@@ -595,35 +597,28 @@ dash.calc('histSum', {
     unmount(el, S) { if (S) { cancelAnimationFrame(S.raf); clearInterval(S.timer); } }
   });
 
-  /* ---------- Pronóstico contra boya ---------- */
-  const NOTES = { '41115': 'Domes faces west, sheltered from east and northeast swell.', '41121': 'Closest buoy to the north coast.' };
+  /* ---------- Comparación boya contra pronóstico ---------- */
+  const NOTES = {
+    '41115': 'The forecast is calculated at the exact position of the buoy, so this checks the model against what the buoy really measured. Beaches nearby can differ: Domes faces west and is sheltered from the east and northeast swell that the buoy does measure.',
+    '41121': 'Same check at the Arecibo buoy, which is the closest wave buoy to the north coast beaches. Waves at Los Tubos, closer to shore, can be smaller or larger.'
+  };
   dash.draw('compare', (el) => {
-    const g = dash.data('compare'), L = dash.data('latest'), hs = dash.data('histSum');
+    const g = dash.data('compare');
     if (!state(el, g, 'the comparison')) return;
     el.replaceChildren(...g.data.map((r) => {
       const card = mk('article', null, 'ol-card'), w = 'buoy_station=' + r.buoy_station;
-      card.append(mk('h3', r.buoy + ' buoy'));
-      const lv = L.status === 'ok' ? L.data.find((q) => q.station === r.buoy_station) : null;
+      const h = mk('h3', r.buoy + ' vs ' + r.break); h.append(mk('small', r.town)); card.append(h);
       const mx = Math.max(r.buoy_ft, r.fc_ft, 2) * 1.15;
       [['Buoy', 'buoy_ft', r.buoy_ft, 'buoy_period', r.buoy_period], ['Forecast', 'fc_ft', r.fc_ft, 'fc_period', r.fc_period]].forEach(([lab, f, v, pf, pv]) => {
         const row = mk('div', null, 'ol-cmprow'); row.append(mk('span', lab), bar(v / mx));
         const val = mk('span'); val.append(mk('b', f1(v), null, M(f, w, 'compare')), ' ft · ', mk('span', f1(pv), null, M(pf, w, 'compare')), ' s'); row.append(val); card.append(row);
       });
-      const d = r.diff_ft, ad = Math.abs(d), t = mk('p', null, 'ol-cmpnote');
-      if (ad < 0.5) t.append('Forecast matches now'); else t.append('Forecast is ', mk('b', f1(ad) + ' ft', null, M('diff_ft', w, 'compare')), d > 0 ? ' higher now' : ' lower now');
-      const sm = hs.status === 'ok' ? hs.data.find((q) => q.pair === r.buoy && q.n > 0) : null;
-      if (sm) t.append('; off by ', mk('b', f1(sm.mae_ft) + ' ft', null, M('mae_ft', 'pair=' + enc(sm.pair), 'histSum')), ' on average over 7 days');
-      t.append('.');
-      card.append(t);
-      if (lv && lv.water_c != null) card.append(mk('p', 'Water ' + f1(lv.water_c) + ' °C · ' + (NOTES[r.buoy_station] || ''), 'ol-cmpfoot'));
-      else card.append(mk('p', NOTES[r.buoy_station] || '', 'ol-cmpfoot'));
+      const d = r.diff_ft, ad = Math.abs(d);
+      const t = mk('p', null, 'ol-cmpnote');
+      t.append(ad < 0.5 ? 'They match: ' : (d > 0 ? 'The forecast is higher: ' : 'The forecast is lower: '), mk('b', (d > 0 ? '+' : '') + f1(d) + ' ft', null, M('diff_ft', w, 'compare')), ' in height and ', mk('b', (r.diff_period > 0 ? '+' : '') + r.diff_period + ' s', null, M('diff_period', w, 'compare')), ' in period.');
+      card.append(t, mk('p', NOTES[r.buoy_station] || '', 'ol-cmpfoot'));
       return card;
     }));
-  });
-  document.querySelectorAll('.ol-tabs [role="tab"]').forEach((tb, i, all) => {
-    const pick = (b) => all.forEach((o) => { const on = o === b; o.setAttribute('aria-selected', String(on)); o.tabIndex = on ? 0 : -1; document.getElementById(o.getAttribute('aria-controls')).hidden = !on; });
-    tb.addEventListener('click', () => { pick(tb); dash._schedule(); });
-    tb.addEventListener('keydown', (ev) => { const k = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0, home = ev.key === 'Home', end = ev.key === 'End'; if (!k && !home && !end) return; ev.preventDefault(); const nb = home ? all[0] : end ? all[all.length - 1] : all[(i + k + all.length) % all.length]; pick(nb); nb.focus(); dash._schedule(); });
   });
 
   /* ---------- Playas (pronóstico ahora) ---------- */
@@ -633,8 +628,8 @@ dash.calc('histSum', {
     dash.data('entry');
     el.replaceChildren(...n.data.map((r) => {
       const w = 'slug=' + r.slug, card = mk('button', null, 'ol-card ol-beach lv' + LEVEL[r.sea]);
-      card.type = 'button'; card.setAttribute('aria-label', 'See ' + short(r) + ' in the animated waves');
-      const h = mk('h3', short(r)); h.append(mk('small', r.town)); h.prepend(starFor(r.slug)); card.append(h);
+      card.type = 'button'; card.setAttribute('aria-label', 'See ' + r.name + ' in the animated waves');
+      const h = mk('h3', r.name); h.append(mk('small', r.town)); h.prepend(starFor(r.slug)); card.append(h);
       const hd = mk('div', null, 'ol-mhead'); hd.append(mk('span', 'Waves'), mk('span', r.sea, 'ol-pill', M('sea', w, 'fnow')));
       const big = mk('div', null, 'ol-big'); big.append(mk('span', f1(r.height_ft), null, M('height_ft', w, 'fnow')), mk('small', 'ft'));
       const ln = mk('div', null, 'ol-line'); ln.append(mk('span', 'at ' + r.period_s + ' s', null, M('period_s', w, 'fnow')), arrow(DEG[r.swell_from] ?? 0), mk('span', 'from ' + r.swell_from, null, M('swell_from', w, 'fnow')));
@@ -650,8 +645,40 @@ dash.calc('histSum', {
       const area = d3.area().x((q, i) => sx(i)).y0(H).y1((q) => sy(q.height_ft)).curve(d3.curveMonotoneX);
       svg.append('path').attr('d', area(pts)).attr('fill', '#09a7c3').attr('fill-opacity', 0.16);
       svg.append('path').attr('d', d3.line().x((q, i) => sx(i)).y((q) => sy(q.height_ft)).curve(d3.curveMonotoneX)(pts)).attr('fill', 'none').attr('stroke', '#09a7c3').attr('stroke-width', 2).attr('vector-effect', 'non-scaling-stroke');
-      card.append(hd, big, ln, wl, fl, ...(er ? [ll] : []), tl, svg.node(), mk('div', r.proxy ? '7 days · ' + r.proxy + ' forecast (' + proxyTxt(r) + ')' : '7-day forecast', 'ol-line'));
+      card.append(hd, big, ln, wl, fl, ...(er ? [ll] : []), tl, svg.node(), mk('div', r.proxy ? '7 days · forecast for ' + r.proxy + ', ' + proxyTxt(r) : '7-day forecast', 'ol-line'));
       card.onclick = () => { if (window.olSelect) window.olSelect(r.slug); };
+      return card;
+    }));
+  });
+
+  /* ---------- Boyas (tarjetas por costa) ---------- */
+  const COASTS = [{ name: 'North', wave: '41121', wind: '41053' }, { name: 'West', wave: '41115', wind: null }, { name: 'South', wave: '42085', wind: '42085' }, { name: 'East', wave: null, wind: '41056' }];
+  dash.draw('cards', (el) => {
+    const g = dash.data('latest');
+    if (!state(el, g, 'the buoys')) return;
+    const S = Object.fromEntries(g.data.map((r) => [r.station, r]));
+    el.replaceChildren(...COASTS.map((c) => {
+      const card = mk('article', null, 'ol-card');
+      card.append(mk('h3', c.name));
+      const wv = c.wave && S[c.wave] && S[c.wave].wave_ft != null ? S[c.wave] : null, wd = c.wind && S[c.wind] && S[c.wind].wind_kt != null ? S[c.wind] : null;
+      if (wv) {
+        const w = 'station=' + wv.station, m = mk('div', null, 'ol-metric lv' + LEVEL[wv.sea]);
+        const h = mk('div', null, 'ol-mhead'); h.append(mk('span', 'Waves'), mk('span', wv.sea, 'ol-pill', M('sea', w)));
+        const big = mk('div', null, 'ol-big'); big.append(mk('span', f1(wv.wave_ft), null, M('wave_ft', w)), mk('small', 'ft'));
+        const ln = mk('div', null, 'ol-line'); ln.append(mk('span', 'at ' + f1(wv.period_s) + ' s', null, M('period_s', w)));
+        if (wv.wave_dir != null) ln.append(arrow(wv.wave_dir), mk('span', 'from ' + wv.wave_from, null, M('wave_from', w)));
+        m.append(h, big, bar(wv.wave_ft / 8), ln);
+        if (wv.water_c != null) { const x = mk('div', null, 'ol-line'); x.append('Water ', mk('span', f1(wv.water_c) + ' °C', null, M('water_c', w))); m.append(x); }
+        m.append(mk('div', 'Buoy: ' + wv.name, 'ol-line')); card.append(m);
+      } else card.append(mk('p', 'No wave buoy with a recent reading on this coast.', 'ol-none'));
+      if (wd) {
+        const w = 'station=' + wd.station, m = mk('div', null, 'ol-metric lv' + LEVEL[wd.wind]);
+        const h = mk('div', null, 'ol-mhead'); h.append(mk('span', 'Wind'), mk('span', wd.wind, 'ol-pill', M('wind', w)));
+        const big = mk('div', null, 'ol-big'); big.append(mk('span', f1(wd.wind_kt), null, M('wind_kt', w)), mk('small', 'kt'));
+        const ln = mk('div', null, 'ol-line'); if (wd.gust_kt != null) ln.append(mk('span', 'gusts ' + f1(wd.gust_kt) + ' kt', null, M('gust_kt', w)));
+        if (wd.wind_dir != null) ln.append(arrow(wd.wind_dir), mk('span', 'from ' + wd.wind_from, null, M('wind_from', w)));
+        m.append(h, big, bar(wd.wind_kt / 30), ln, mk('div', 'Buoy: ' + wd.name, 'ol-line')); card.append(m);
+      }
       return card;
     }));
   });
@@ -677,10 +704,10 @@ dash.calc('histSum', {
         const rows = S.rows.filter((r) => r.date === S.date && r.mode === S.mode).sort((a, b) => b.score - a.score || a.order - b.order);
         if (!rows.length) { S.sum.textContent = 'There is no forecast for this day.'; S.list.replaceChildren(); return; }
         const t = rows[0], wt = (r) => 'slug=' + r.slug + '&date=' + r.date + '&mode=' + r.mode;
-        S.sum.replaceChildren(S.mode === 'surf' ? 'To surf ' : 'To swim ', S.date === dates[0] ? 'today' : 'that day', ', the best option is ', mk('b', short(t), null, M('name', wt(t), 'best')), ' in the ', mk('b', t.part, null, M('part', wt(t), 'best')), ' (', mk('span', t.rating.toLowerCase(), null, M('rating', wt(t), 'best')), ').');
+        S.sum.replaceChildren(S.mode === 'surf' ? 'To surf ' : 'To swim ', S.date === dates[0] ? 'today' : 'that day', ', the best option is ', mk('b', t.name, null, M('name', wt(t), 'best')), ' in the ', mk('b', t.part, null, M('part', wt(t), 'best')), ' (', mk('span', t.rating.toLowerCase(), null, M('rating', wt(t), 'best')), ').');
         S.list.replaceChildren(...rows.map((r) => {
           const w = wt(r), li = mk('li', null, 'ol-brow');
-          const bn = mk('div', null, 'bn'); bn.append(short(r), mk('small', r.town));
+          const bn = mk('div', null, 'bn'); bn.append(r.name, mk('small', r.town));
           const bc = mk('div', null, 'bc'); bc.append(mk('b', f1(r.height_ft) + ' ft', null, M('height_ft', w, 'best')), ' at ', mk('span', r.period_s + ' s', null, M('period_s', w, 'best')), ' · wind ', mk('span', f1(r.wind_kt) + ' kt', null, M('wind_kt', w, 'best')), ' ', mk('span', r.wind_kind, null, M('wind_kind', w, 'best')), ' (', mk('span', r.wind_from, null, M('wind_from', w, 'best')), ')', mk('small', r.reason, null, M('reason', w, 'best')));
           li.append(bn, mk('span', r.part, 'ol-part', M('part', w, 'best')), mk('span', r.rating, 'ol-rt ' + (RT[r.rating] || 'b'), M('rating', w, 'best')), bc);
           return li;
@@ -701,43 +728,37 @@ dash.calc('histSum', {
   dash.draw('entry', {
     mount(el) {
       const S = { slug: null, rows: [], time: 0, last: 0, raf: 0 };
+      S.chips = mk('div', null, 'ol-chips-l'); S.chips.setAttribute('role', 'group'); S.chips.setAttribute('aria-label', 'Choose a beach');
       S.read = mk('div', null, 'ol-eread'); S.read.setAttribute('aria-live', 'polite');
       S.cv = mk('div', null, 'ol-ecv'); S.canvas = document.createElement('canvas'); S.canvas.setAttribute('role', 'img'); S.canvas.setAttribute('aria-label', 'Side cut of the seabed in front of the chosen beach, with the animated wave coming in, slowing down, growing and breaking'); S.cv.append(S.canvas);
       S.over = mk('div', null, 'ol-over'); S.over.setAttribute('data-source', 'fondo'); S.over.setAttribute('data-field', 'z_m');
-      S.note = mk('p', 'Wave height exaggerated. Simplified model: a guide, not an exact break point.', 'ol-cmpfoot');
-      S.el = el; S.none = mk('div', null, 'ol-eread'); S.noneTx = mk('p', null, 'tx'); S.none.append(S.noneTx); S.none.hidden = true;
-      el.replaceChildren(S.read, S.none, S.cv, S.over, S.note);
-      // sigue la playa elegida arriba, en la animación
-      document.addEventListener('ol:slug', (ev) => { S.slug = ev.detail; S.show(); });
+      S.note = mk('p', 'Wave height is exaggerated so it can be seen. The estimate uses linear wave theory and a straight seabed in front of the beach, and leaves out diffraction, reefs and tides: it helps to understand how the wave arrives, not to predict the exact spot where it breaks.', 'ol-cmpfoot');
+      el.replaceChildren(S.chips, S.read, S.cv, S.over, S.note);
 
       S.cur = () => S.rows.find((r) => r.slug === S.slug);
-      S.show = () => {
-        if (!S.rows.length) return;   // el fondo aún no ha cargado (o falló): se queda el aviso de carga o de error
-        const E = S.cur(), on = !!E;
-        [S.read, S.cv, S.over, S.note].forEach((n) => { n.hidden = !on; });
-        S.none.hidden = on; S.el.style.minHeight = on ? '' : '0';
-        if (!on) { const nm = (dash.data('pronostico').data || []).find((r) => r.slug === S.slug); S.noneTx.textContent = (nm ? short(nm) : 'This beach') + ' is a reef break: the seabed data there does not show the reef, so it is not drawn here. Pick another beach above.'; return; }
-        S.readout(); if (reduce) S.frame(performance.now(), true);
-      };
       S.readout = () => {
         const E = S.cur(); if (!E) return;
         const w = 'slug=' + E.slug, items = [];
-        const h = mk('div', null, 'nm'); h.append(short(E), mk('small', E.town + (E.proxy ? ' · ' + E.proxy + ' forecast' : ''))); items.push(h);
-        const p1 = mk('p', null, 'tx');
-        if (E.reliable && E.breaks) p1.append('Breaks about ', mk('b', E.break_m + ' m', null, M('break_m', w, 'entry')), ' from shore in ', mk('b', f1(E.break_depth_m) + ' m', null, M('break_depth_m', w, 'entry')), ' of water, at about ', mk('b', f1(E.hb_ft) + ' ft', null, M('hb_ft', w, 'entry')), ' (', mk('span', f1(E.h0_ft) + ' ft', null, M('h0_ft', w, 'entry')), ' offshore).');
-        else if (E.blocked) p1.append('The swell comes from the ' + E.swell_from + ' and this beach faces another way: the wave wraps around the coast, so the break point is only approximate (about ', mk('b', f1(E.local_ft) + ' ft', null, M('local_ft', w, 'entry')), ', ', mk('span', f1(E.h0_ft) + ' ft', null, M('h0_ft', w, 'entry')), ' offshore).');
-        else p1.append('Does not break before the shore: still ', mk('b', E.depth40_m + ' m', null, M('depth40_m', w, 'entry')), ' deep 40 m out, so it breaks on the rock or the edge (about ', mk('b', f1(E.local_ft) + ' ft', null, M('local_ft', w, 'entry')), ', ', mk('span', f1(E.h0_ft) + ' ft', null, M('h0_ft', w, 'entry')), ' offshore).');
-        items.push(p1);
-        if (E.tide_phase) {
-          const p2 = mk('p', null, 'tx'); p2.append('Tide ', mk('b', E.tide_phase === 'sube' ? 'rising' : 'falling', null, M('tide_phase', w, 'entry')));
-          const hasHL = E.break_hi_m != null && E.break_lo_m != null;
-          if (hasHL && E.break_hi_m !== E.break_lo_m) p2.append(': ', mk('b', E.break_hi_m + ' m', null, M('break_hi_m', w, 'entry')), ' out at high tide, ', mk('b', E.break_lo_m + ' m', null, M('break_lo_m', w, 'entry')), ' at low.');
-          else if (hasHL) p2.append(': it does not change where this wave breaks.');
-          else p2.append('.');
-          items.push(p2);
-        }
-        const p3 = mk('p', null, 'tx'); p3.append('Shelf: 20 m deep at ', mk('b', kmTxt(E.shelf20_km), null, M('shelf20_km', w, 'entry')), ', 100 m at ', mk('b', kmTxt(E.shelf100_km), null, M('shelf100_km', w, 'entry')), '.'); items.push(p3);
+        const h = mk('div', null, 'nm'); h.append(E.name, mk('small', E.town)); items.push(h);
+        const p1 = mk('p', null, 'tx'); p1.append('Waves of ', mk('b', f1(E.h0_ft) + ' ft', null, M('h0_ft', w, 'entry')), ' at ', mk('b', E.period_s + ' s', null, M('period_s', w, 'entry')), ' from the ', mk('b', E.swell_from, null, M('swell_from', w, 'entry')), E.proxy ? ' (forecast for ' + E.proxy + ', ' + proxyTxt(E) + ').' : ' (NOAA wave model forecast).'); items.push(p1);
+        const pl = mk('p', null, 'tx'); pl.append('Adjusted to this beach, the wave measures about ', mk('b', f1(E.local_ft) + ' ft', null, M('local_ft', w, 'entry')), E.breaks ? ' right when it breaks' : ' as it reaches the shore', ' (the open-sea forecast says ', mk('span', f1(E.h0_ft) + ' ft', null, M('h0_ft', w, 'entry')), '). The seabed makes it grow or slows it down depending on the spot.'); items.push(pl);
+        const p2 = mk('p', null, 'tx');
+        if (E.reliable && E.breaks) p2.append('They break at ', mk('b', E.break_m + ' m', null, M('break_m', w, 'entry')), ' from shore, in ', mk('b', f1(E.break_depth_m) + ' m', null, M('break_depth_m', w, 'entry')), ' of water. There they measure ', mk('b', f1(E.hb_ft) + ' ft', null, M('hb_ft', w, 'entry')), '.');
+        else if (E.blocked) p2.append('The swell comes from the ' + E.swell_from + ' and this beach faces another way: the wave wraps around the coast (diffraction). The simple calculation cannot say where it breaks; the drawing is only an approximation.');
+        else if (E.reliable) p2.append('With this seabed the wave does not break before the shore: 40 m from shore there is still ', mk('b', E.depth40_m + ' m', null, M('depth40_m', w, 'entry')), ' of water. It hits the coast all at once and breaks on the edge of the seabed or the rock.');
+        items.push(p2);
+        const p3 = mk('p', null, 'tx'); p3.append('The seabed reaches 20 m depth at ', mk('b', kmTxt(E.shelf20_km), null, M('shelf20_km', w, 'entry')), ' from shore, 50 m at ', mk('b', kmTxt(E.shelf50_km), null, M('shelf50_km', w, 'entry')), ', and 100 m at ', mk('b', kmTxt(E.shelf100_km), null, M('shelf100_km', w, 'entry')), '. ');
+        const s = E.shelf100_km;
+        p3.append(s != null && s < 2.5 ? 'Narrow shelf: the seabed drops off fast and the wave arrives almost without slowing down, so it breaks close to shore and with force.' : s != null && s < 5.5 ? 'Mid-width shelf: the wave starts to feel the bottom before arriving and gets organized.' : 'Wide, shallow shelf: the wave slows down and loses energy long before arriving.');
+        items.push(p3);
+        const p4 = mk('p', null, 'tx');
+        p4.append('Wave power: ', mk('b', f1(E.power_kw) + ' kW/m', null, M('power_kw', w, 'entry')), ' (', mk('span', E.force.toLowerCase(), null, M('force', w, 'entry')), '). ');
+        if (E.tide_phase) p4.append('The tide is ', mk('b', E.tide_phase === 'sube' ? 'rising' : 'falling', null, M('tide_phase', w, 'entry')), '. ');
+        if (E.break_hi_m != null && E.break_lo_m != null) p4.append('At high tide the wave would break ', mk('b', E.break_hi_m + ' m', null, M('break_hi_m', w, 'entry')), ' from shore and at low tide ', mk('b', E.break_lo_m + ' m', null, M('break_lo_m', w, 'entry')), ': low tide makes it break farther from shore and over less water.');
+        else if (E.tide_range_m) p4.append('With this seabed, the rise and fall of the tide does not change where the wave breaks.');
+        items.push(p4);
         S.read.replaceChildren(...items);
+        S.chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.slug === S.slug)));
         S.overview();
       };
       S.overview = () => {
@@ -745,12 +766,12 @@ dash.calc('histSum', {
         const E = S.cur(), pts = g.data.filter((r) => r.slug === S.slug && r.dist_km >= 0).sort((a, b) => a.dist_km - b.dist_km); if (!E || pts.length < 3) return;
         const W = Math.max(280, S.over.clientWidth), H = 96, m = { l: 46, r: 70, t: 14, b: 22 };
         const x = d3.scaleLinear([8, 0], [m.l, W - m.r]), y = d3.scaleLinear([0, 320], [m.t, H - m.b]);
-        const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', 'Seabed profile up to 8 km from shore in front of ' + short(E));
+        const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', 'Seabed profile up to 8 km from shore in front of ' + E.name);
         const XWo = Math.min(1.5, Math.max(0.6, E.breaks ? E.break_m / 1000 * 1.7 + 0.15 : 0.7)); svg.append('rect').attr('x', x(XWo)).attr('y', m.t).attr('width', x(0) - x(XWo)).attr('height', H - m.t - m.b).attr('fill', '#09a7c3').attr('fill-opacity', 0.12);
         svg.append('path').attr('d', d3.area().x((d) => x(d.dist_km)).y0(H - m.b).y1((d) => y(Math.min(320, Math.max(0, -d.z_m)))).curve(d3.curveMonotoneX)(pts)).attr('fill', '#cdb98f');
         svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).attr('stroke', '#067b92').attr('stroke-dasharray', '3 4');
         svg.append('text').attr('x', m.l - 6).attr('y', y(100) + 4).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#55666c').text('100 m');
-        svg.append('text').attr('x', x(0) - 2).attr('y', H - 6).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#067b92').text('drawing area');
+        svg.append('text').attr('x', x(0.75)).attr('y', H - 6).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#067b92').text('drawing area');
         svg.append('text').attr('x', m.l).attr('y', H - 6).attr('font-size', 11).attr('fill', '#55666c').text('8 km offshore');
         svg.append('text').attr('x', W - m.r + 6).attr('y', H - 6).attr('font-size', 11).attr('fill', '#55666c').text('shore');
         S.over.replaceChildren(mk('div', 'The seabed up to 8 km offshore (depth in meters, source: NOAA)', 'ol-cmpfoot'), svg.node());
@@ -813,8 +834,9 @@ dash.calc('histSum', {
         if (!S.rows.length) S.read.replaceChildren(mk('p', e.status === 'error' ? 'Could not calculate this section: ' + (e.message || 'error') + '.' : e.status === 'ok' ? 'There is no data yet to draw this section.' : 'Loading the seabed…', 'tx'));
         return;
       }
-      S.rows = e.data; if (S.slug == null) S.slug = window.olSlug || e.data[0].slug;
-      S.show();
+      S.rows = e.data; if (S.slug == null) S.slug = e.data[0].slug;
+      if (S.chips.children.length !== e.data.length) S.chips.replaceChildren(...e.data.map((r) => { const b = mk('button', r.name, 'ol-chip-l'); b.type = 'button'; b.dataset.slug = r.slug; b.append(mk('small', r.town)); b.onclick = () => { S.slug = r.slug; S.readout(); if (reduce) S.frame(performance.now(), true); }; return b; }));
+      S.readout(); if (reduce) S.frame(performance.now(), true);
     },
     unmount(el, S) { if (S) cancelAnimationFrame(S.raf); }
   });
@@ -825,10 +847,10 @@ dash.calc('histSum', {
     const f = dash.data('favs'), n = dash.data('fnow'), b = dash.data('best'), en = dash.data('entry');
     if (f.status !== 'ok' || n.status !== 'ok') return;
     const set = new Set(f.data.map((r) => r.id)), rows = n.data.filter((r) => set.has(r.slug));
-    if (!rows.length) { el.replaceChildren(mk('p', 'No beaches pinned yet.', 'ol-sub')); return; }
+    if (!rows.length) { el.replaceChildren(mk('p', 'You have not pinned any beach yet. Tap the ★ on a beach card to see it here.', 'ol-sub')); return; }
     const d0 = b.status === 'ok' && b.data.length ? b.data.map((r) => r.date).sort()[0] : null;
     el.replaceChildren(...rows.map((r) => {
-      const w = 'slug=' + r.slug, c = mk('div', null, 'ol-fav'), h = mk('h3', short(r)); h.append(mk('small', r.town)); h.prepend(starFor(r.slug));
+      const w = 'slug=' + r.slug, c = mk('div', null, 'ol-fav'), h = mk('h3', r.name); h.append(mk('small', r.town)); h.prepend(starFor(r.slug));
       const big = mk('div', null, 'bg'); big.append(mk('span', f1(r.height_ft), null, M('height_ft', w, 'fnow')), mk('small', 'ft at ' + r.period_s + ' s'));
       const wl = mk('div'); wl.append('Wind ', mk('span', f1(r.wind_kt) + ' kt', null, M('wind_kt', w, 'fnow')), ' from ', mk('span', r.wind_from, null, M('wind_from', w, 'fnow')), ' · ', mk('span', r.sea, null, M('sea', w, 'fnow')));
       c.append(h, big, wl);
@@ -844,14 +866,26 @@ dash.calc('histSum', {
     const h = dash.data('hist'); if (!state(el, h, 'the history')) return;
     const cut = Math.max(...h.data.map((r) => Date.parse(r.time)), 0) - 7 * 24 * 3600e3;
     const pts = (pair, f) => h.data.filter((r) => r.pair === pair && r[f] != null && Date.parse(r.time) >= cut).map((r) => ({ t: local(r.time), v: r[f] })).sort((a, b) => a.t - b.t);
-    lineChart(el, { unit: 'ft', now: null, label: 'Wave height at the Rincón and Arecibo buoys against the forecast for each buoy made a day earlier, last 7 days', series: [
-      { name: 'Rincón buoy', color: COLORS[0], pts: pts('Rincón', 'buoy_ft') }, { name: 'Rincón forecast', color: COLORS[0], dash: true, pts: pts('Rincón', 'fc_ft') },
-      { name: 'Arecibo buoy', color: COLORS[1], pts: pts('Arecibo', 'buoy_ft') }, { name: 'Arecibo forecast', color: COLORS[1], dash: true, pts: pts('Arecibo', 'fc_ft') }] });
+    lineChart(el, { unit: 'ft', now: null, label: 'Wave height: Rincón and Arecibo buoys against the Domes and Los Tubos forecast from a day earlier, last 7 days', series: [
+      { name: 'Rincón, buoy', color: COLORS[0], pts: pts('Rincón', 'buoy_ft') }, { name: 'Domes, forecast from a day earlier', color: COLORS[0], dash: true, pts: pts('Rincón', 'fc_ft') },
+      { name: 'Arecibo, buoy', color: COLORS[1], pts: pts('Arecibo', 'buoy_ft') }, { name: 'Los Tubos, forecast from a day earlier', color: COLORS[1], dash: true, pts: pts('Arecibo', 'fc_ft') }] });
+  });
+
+  dash.draw('histNote', (el) => {
+    const s = dash.data('histSum'); if (s.status !== 'ok') return;
+    const ok = s.data.filter((r) => r.n > 0);
+    if (!ok.length) { el.replaceChildren('There is not yet a full day of saved forecasts. Once there is, you will see here how far the forecast was from the buoy.'); return; }
+    const parts = [];
+    ok.forEach((r, i) => {
+      const w = 'pair=' + enc(r.pair);
+      if (i) parts.push(' ');
+      parts.push(r.beach + ' against the buoy at ' + r.pair + ': it was off by ', mk('b', f1(r.mae_ft) + ' ft', null, M('mae_ft', w, 'histSum')), ' on average over ', mk('span', String(r.n), null, M('n', w, 'histSum')), ' readings, and tended to run ', mk('span', r.bias_ft > 0.2 ? 'higher' : r.bias_ft < -0.2 ? 'lower' : 'about right', null, M('bias_ft', w, 'histSum')), '.');
+    });
+    el.replaceChildren(...parts);
   });
 
   /* ---------- Gráficas ---------- */
   function lineChart(el, cfg) {
-    if (el.hidden) return;   // pestaña oculta: se dibuja al abrirla, con su ancho real
     const series = cfg.series.filter((s) => s.pts.length > 1);
     if (!series.length) { el.replaceChildren(mk('p', 'There are no readings for this chart yet.', 'ol-err')); return; }
     const W = Math.max(280, el.clientWidth), H = 250, m = { l: 42, r: 14, t: 10, b: 28 };
@@ -861,8 +895,8 @@ dash.calc('histSum', {
     const svg = d3.create('svg').attr('viewBox', [0, 0, W, H]).attr('height', H).attr('role', 'img').attr('aria-label', cfg.label);
     svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'rgba(3,40,51,.1)');
     svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8).tickFormat((d) => d + ' ' + cfg.unit));
-    const days = (x.domain()[1] - x.domain()[0]) / 864e5, step = Math.max(1, Math.ceil(days / Math.floor((W - m.l - m.r) / 64)));   // etiquetas de día que quepan sin montarse
-    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcDay.every(step)).tickSize(0).tickPadding(10).tickFormat((d) => DAYS[d.getUTCDay()] + ' ' + d.getUTCDate()));
+    const step = W < 560 ? 48 : 24;
+    svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).ticks(d3.utcHour.every(step)).tickSize(0).tickPadding(10).tickFormat((d) => DAYS[d.getUTCDay()] + ' ' + d.getUTCDate()));
     if (cfg.now) { const nx = x(cfg.now); svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', '#032833').attr('stroke-opacity', .35).attr('stroke-dasharray', '2 4'); svg.append('text').attr('x', nx + 6).attr('y', m.t + 10).attr('font-size', 11).attr('fill', '#55666c').text('now'); }
     const line = d3.line().x((d) => x(d.t)).y((d) => y(d.v)).curve(d3.curveMonotoneX);
     series.forEach((s) => {
@@ -890,20 +924,24 @@ dash.calc('histSum', {
   }
 
   dash.draw('timeChart', (el) => {
-    const o = dash.data('olas'), pb = dash.data('pron_boyas');
-    if (!state(el, o, 'the chart') || pb.status !== 'ok') return;
+    const o = dash.data('olas'), p = dash.data('pronostico'), L = dash.data('latest'), N = dash.data('fnow');
+    if (!state(el, o, 'the chart') || !allOk(p, L, N)) return;
     const buoy = (id) => o.data.filter((r) => r.station === id && r.wave_ft != null).map((r) => ({ t: local(r.time), v: r.wave_ft })).sort((a, b) => a.t - b.t);
-    const fc = (id) => pb.data.filter((r) => r.station === id).map((r) => ({ t: local(r.time), v: r.height_ft })).sort((a, b) => a.t - b.t);
+    const fc = (slug) => p.data.filter((r) => r.slug === slug).map((r) => ({ t: local(r.time), v: r.height_ft })).sort((a, b) => a.t - b.t);
+    const lg = (st, f) => { const r = L.data.find((q) => q.station === st); return r && r[f] != null ? mk('b', f1(r[f]) + ' ft', null, M(f, 'station=' + st)) : null; };
+    const fl = (slug) => { const r = N.data.find((q) => q.slug === slug); return r ? mk('b', f1(r.height_ft) + ' ft', null, M('height_ft', 'slug=' + slug, 'fnow')) : null; };
     const now = local(o.data.map((r) => r.time).sort().pop());
-    lineChart(el, { unit: 'ft', now, label: 'Wave height at the Rincón and Arecibo buoys over the last 48 hours and the forecast for each buoy for the next 2 days', series: [
-      { name: 'Rincón buoy', color: COLORS[0], pts: buoy('41115') }, { name: 'Rincón forecast', color: COLORS[0], dash: true, pts: fc('41115') },
-      { name: 'Arecibo buoy', color: COLORS[1], pts: buoy('41121') }, { name: 'Arecibo forecast', color: COLORS[1], dash: true, pts: fc('41121') }] });
+    lineChart(el, { unit: 'ft', now, label: 'Wave height: Rincón and Arecibo buoys over the last 48 hours and the Domes and Los Tubos forecast for 7 days', series: [
+      { name: 'Rincón, buoy', color: COLORS[0], pts: buoy('41115'), legend: lg('41115', 'wave_ft') },
+      { name: 'Domes, forecast', color: COLORS[0], dash: true, pts: fc('Domes'), legend: fl('Domes') },
+      { name: 'Arecibo, buoy', color: COLORS[1], pts: buoy('41121'), legend: lg('41121', 'wave_ft') },
+      { name: 'Los Tubos, forecast', color: COLORS[1], dash: true, pts: fc('Los-Tubos'), legend: fl('Los-Tubos') }] });
   });
 
   dash.draw('windChart', (el) => {
     const o = dash.data('olas'), L = dash.data('latest');
     if (!state(el, o, 'the chart') || L.status !== 'ok') return;
-    const mkS = (id, i) => { const rows = o.data.filter((r) => r.station === id && r.wind_kt != null); const lv = L.data.find((q) => q.station === id); return { name: rows[0] ? rows[0].name : id, color: COLORS[i], pts: rows.map((r) => ({ t: local(r.time), v: r.wind_kt })).sort((a, b) => a.t - b.t), legend: lv && lv.wind_kt != null ? mk('b', f1(lv.wind_kt) + ' kt' + (lv.gust_kt != null ? ' (gusts ' + f1(lv.gust_kt) + ')' : ''), null, M('wind_kt', 'station=' + id)) : null }; };
+    const mkS = (id, i) => { const rows = o.data.filter((r) => r.station === id && r.wind_kt != null); const lv = L.data.find((q) => q.station === id); return { name: rows[0] ? rows[0].name : id, color: COLORS[i], pts: rows.map((r) => ({ t: local(r.time), v: r.wind_kt })).sort((a, b) => a.t - b.t), legend: lv && lv.wind_kt != null ? mk('b', f1(lv.wind_kt) + ' kt', null, M('wind_kt', 'station=' + id)) : null }; };
     lineChart(el, { unit: 'kt', label: 'Wind at San Juan, Ponce and Vieques, last 48 hours', series: [mkS('41053', 0), mkS('42085', 1), mkS('41056', 2)] });
   });
 
@@ -957,9 +995,9 @@ dash.calc('histSum', {
       const item = (cls, text) => { const r = mk('div', null, 'ol-citem'); r.append(mk('i', null, cls), mk('span', text)); return r; };
       const items = mk('div', null, 'ol-citems');
       items.append(
-        item('ar', 'Arrows show where the water goes. Longer is faster.'),
-        item('pin', 'Number: wave height. Tap for the current.'),
-        item('warn', 'Open-sea current, 9 km grid. It does not show rip currents: check NWS San Juan.'));
+        item('ar', 'Arrows and moving streaks point to where the water is going, not where it comes from. Longer arrow, faster water.'),
+        item('pin', 'Beaches. The number is the forecast wave height there. Tap a beach to see its current.'),
+        item('warn', 'This is the open-sea current on a grid of about 9 km. It does not show rip currents, the narrow channels right at the beach that pull swimmers out. For rip current warnings, check the National Weather Service in San Juan.'));
       leg.append(scale, items);
       S.when = mk('p', null, 'ol-cwhen');
       el.replaceChildren(S.read, S.box, ctl, leg, S.when);
@@ -1083,12 +1121,10 @@ dash.calc('histSum', {
         // corriente en el mar más cercano y la ola del pronóstico más cercano a esa hora
         const info = (bb) => {
           const cc = S.near(bb.lon, bb.lat, S.idx);
-          let a = null, b = null;
-          rows.forEach((r) => { if (r.slug !== bb.slug) return; const rt = Date.parse(r.time); if (rt <= t && (!a || rt > a.t)) a = { t: rt, r }; if (rt >= t && (!b || rt < b.t)) b = { t: rt, r }; });
-          let ft = null, per = null;
-          if (a && b && b.t - a.t <= 12 * 3600e3) { const k = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t); ft = a.r.height_ft + (b.r.height_ft - a.r.height_ft) * k; per = (k < 0.5 ? a : b).r.period_s; }
-          return { name: bb.name, ft, cur: cc ? f1(Math.hypot(cc[0], cc[1]) * KT) + ' kt toward the ' + toward(cc[0], cc[1]) : 'no model data this close to shore',
-            wave: ft != null ? f1(ft) + ' ft every ' + per + ' s' : null };
+          let ww = null, wd = 6.5 * 3600e3;
+          rows.forEach((r) => { if (r.slug !== bb.slug) return; const dd = Math.abs(Date.parse(r.time) - t); if (dd < wd) { wd = dd; ww = r; } });
+          return { name: bb.name, ft: ww ? ww.height_ft : null, cur: cc ? f1(Math.hypot(cc[0], cc[1]) * KT) + ' kt toward the ' + toward(cc[0], cc[1]) : 'no model data this close to shore',
+            wave: ww ? f1(ww.height_ft) + ' ft every ' + ww.period_s + ' s (' + fmt(ww.time) + ' forecast)' : null };
         };
         S.pins.replaceChildren();
         vis.forEach((b) => {
@@ -1174,8 +1210,7 @@ dash.calc('histSum', {
           if (last && last.date === dd.getUTCDate()) last.n++; else perDay.push({ date: dd.getUTCDate(), name: DAYS[dd.getUTCDay()], n: 1 }); });
         S.days.replaceChildren(...perDay.map((q) => { const sp = mk('span', q.n > 1 ? q.name : ''); sp.style.flex = q.n + ' 1 0'; sp.style.minWidth = '0'; return sp; }));
         const age = (now - Date.parse(d.cycle + 'T00:00Z')) / 3600e3;
-        const cy = new Date(d.cycle + 'T12:00Z');
-        S.when.textContent = 'RTOFS run ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][cy.getUTCMonth()] + ' ' + cy.getUTCDate() + ', updated daily.' + (age > 54 ? ' The newest run has not arrived yet, so these are older numbers.' : '');
+        S.when.textContent = 'NOAA ocean model (RTOFS) run of ' + d.cycle + ', 6-hour steps for 7 days, refreshed once a day.' + (age > 54 ? ' The newest run has not arrived yet, so these are older numbers.' : '');
         S.when.classList.toggle('warn', age > 54);
         if (S.layout()) S.setIdx(k);
         if (!reduce && !S.raf) S.raf = requestAnimationFrame(S.tick);
@@ -1200,9 +1235,9 @@ dash.calc('histSum', {
       const old = Date.now() - upd, runAge = Date.now() - run;
       const stale = old > 9 * 3600e3 || runAge > 20 * 3600e3;
       box.className = 'ol-notice' + (stale ? ' warn' : '');
-      box.textContent = stale ? 'The forecast on this page is out of date: it is from the NOAA model run of ' + when(s.wave_cycle) + ' and was last refreshed ' + ago(old) + ' ago. Do not rely on it; check the National Weather Service in San Juan.' : '';
-      window.olRun = ' · Forecast run: ' + when(s.wave_cycle);
-      const sp = document.getElementById('asof-run'); if (sp) sp.textContent = window.olRun;
+      box.textContent = stale
+        ? 'The forecast on this page is out of date: it is from the NOAA model run of ' + when(s.wave_cycle) + ' and was last refreshed ' + ago(old) + ' ago. Do not rely on it; check the National Weather Service in San Juan.'
+        : 'Forecast: NOAA wave model run of ' + when(s.wave_cycle) + ' (Puerto Rico time), refreshed ' + ago(old) + ' ago. Buoy readings are the latest published by NOAA.';
     }).catch(() => { box.className = 'ol-notice warn'; box.textContent = 'Could not check how recent the forecast is. If the numbers look old, check the National Weather Service in San Juan.'; });
   }
   show(); setInterval(show, 10 * 60e3);

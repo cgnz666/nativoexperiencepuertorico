@@ -37,8 +37,8 @@ rel="stylesheet">
 
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=20260924a">
 <link rel="apple-touch-icon" href="/assets/favicon-180.png?v=20260924a">
-<link rel="stylesheet" href="styles.css?v=20261222b">
-<link rel="stylesheet" href="waves.css?v=20261222e">
+<link rel="stylesheet" href="styles.css?v=20261222c">
+<link rel="stylesheet" href="waves.css?v=20261222d">
 
 </head>
 
@@ -109,71 +109,77 @@ rel="stylesheet">
 
 <div class="ol">
 
+  <div class="ol-band"><strong>Live from the buoys and the forecast</strong><span>Buoy readings and the NOAA wave model, checked every hour. All times are Puerto Rico time.</span></div>
   <div class="ol-notice" id="aviso" role="status" aria-live="polite"></div>
 
   <section class="ol-panel" aria-labelledby="h-mis">
-    <div><h2 id="h-mis">My beaches</h2><p class="ol-sub">Tap ☆ on a beach card to pin it here. Saved on this device only.</p></div>
+    <div><h2 id="h-mis">My beaches</h2><p class="ol-sub">Tap the ☆ on any beach card to pin it here, with how the sea looks now and the best time today. Pins are saved only in this browser on this device, so they do not follow you to another phone or computer.</p></div>
     <div class="ol-favs" id="mis-playas" data-draw="favs"></div>
     <p class="ol-warn" data-save-msg hidden>Could not save. Check your connection and try again.</p>
   </section>
 
+  <section aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Does the forecast match the buoy?</h2>
+    <p class="ol-sub">We compare what the buoy measures now with what the NOAA wave model forecast at the exact spot of the buoy, at the hour of its latest reading.</p>
+  </section>
+  <div class="ol-cmp dash-skeleton" id="comparacion" data-draw="compare" style="min-height:200px">—</div>
+
   <section class="ol-railbar" aria-labelledby="h-playas">
     <div>
       <h2 id="h-playas">The beaches right now</h2>
-      <p class="ol-sub">Tap a beach to see it above. Swipe for more.</p>
+      <p class="ol-sub">NOAA model forecast for the time of the latest buoy reading. Swipe sideways to see them all. Tap a beach to watch it move above and see how it changes over the next 7 days.</p>
     </div>
     <div class="ol-railnav"><button type="button" data-rail="-1" aria-label="Previous beaches">‹</button><button type="button" data-rail="1" aria-label="Next beaches">›</button></div>
   </section>
   <div class="ol-rail dash-skeleton" id="playas" data-draw="beaches" style="min-height:300px" tabindex="0" role="region" aria-label="Beaches, swipe sideways">—</div>
 
   <section class="ol-panel" aria-labelledby="h-mejor">
-    <div><h2 id="h-mejor">Best time to go</h2><p class="ol-sub">Better of morning (9 AM) or afternoon (3 PM) for each beach. A guide, not a promise.</p></div>
+    <div><h2 id="h-mejor">Best time to go</h2><p class="ol-sub">For each day we compare the morning (9 AM) and afternoon (3 PM) forecast and pick the best time for each beach. Choose whether you are surfing or swimming. Night is not counted. It is a guide with three moments a day, not a promise from the sea.</p></div>
     <div class="ol-bbox" id="mejor-hora" data-draw="best" style="min-height:420px;display:flex;flex-direction:column;gap:14px">—</div>
   </section>
 
   <section class="ol-cpanel" aria-labelledby="h-corrientes">
-    <div><h2 id="h-corrientes">Ocean currents around the island</h2><p class="ol-sub">Surface currents, NOAA model, every 6 hours.</p></div>
+    <div><h2 id="h-corrientes">Ocean currents around the island</h2><p class="ol-sub">Where the surface water is flowing and how fast, from the NOAA ocean model, every 6 hours for the coming days. Move the bar or press play to watch it change.</p></div>
     <div class="ol-currents" id="corrientes" data-draw="currents" style="min-height:420px"></div>
   </section>
 
-  <section class="ol-panel" aria-labelledby="h-entra">
-    <div><h2 id="h-entra">How the wave reaches the beach</h2><p class="ol-sub">Shallow water slows the wave, makes it grow and then break. Real seabed for each beach.</p></div>
-    <div class="ol-entry" id="entrada" data-draw="entry" style="min-height:520px;display:flex;flex-direction:column;gap:14px"></div>
+  <section aria-labelledby="h-entra">
+    <h2 id="h-entra">How the wave reaches the beach</h2>
+    <p class="ol-sub">The seabed changes the wave: in shallow water it slows down, gets shorter, grows and finally breaks. Here you see it with the real seabed of each beach and the current forecast.</p>
+  </section>
+  <section class="ol-panel" aria-labelledby="h-entra"><div class="ol-entry" id="entrada" data-draw="entry" style="min-height:560px;display:flex;flex-direction:column;gap:14px"></div></section>
+
+  <section class="ol-panel" aria-labelledby="h-linea">
+    <div><h2 id="h-linea">Buoy and forecast over time</h2><p class="ol-sub">Solid line: what the buoy measured in the last 48 hours. Dashed line: what the NOAA wave model forecasts, up to 7 days. Where they meet you can compare them.</p></div>
+    <div class="ol-chart dash-skeleton" id="grafica-linea" data-draw="timeChart" data-source="olas pronostico">—</div>
   </section>
 
-  <section class="ol-panel" aria-labelledby="h-cmp">
-    <div><h2 id="h-cmp">Forecast vs. buoy</h2><p class="ol-sub">The forecast is taken at each buoy’s exact spot, so any gap is model error.</p></div>
-    <div class="ol-cmp dash-skeleton" id="comparacion" data-draw="compare" style="min-height:200px">—</div>
-    <div class="ol-tabs" role="tablist" aria-label="Chart">
-      <button type="button" role="tab" id="tab-linea" aria-controls="grafica-linea" aria-selected="true">Last 48 h and next 2 days</button>
-      <button type="button" role="tab" id="tab-hist" aria-controls="grafica-hist" aria-selected="false" tabindex="-1">Last 7 days: forecast a day earlier</button>
-    </div>
-    <div class="ol-chart dash-skeleton" id="grafica-linea" role="tabpanel" tabindex="0" aria-labelledby="tab-linea" data-draw="timeChart">—</div>
-    <div class="ol-chart" id="grafica-hist" role="tabpanel" tabindex="0" aria-labelledby="tab-hist" data-draw="histChart" hidden></div>
+  <section aria-labelledby="costas">
+    <h2 id="costas">The buoys, right now</h2>
+    <p class="ol-sub">Latest reading from each NOAA buoy. They sit offshore, so the shore can look different.</p>
   </section>
+  <div class="ol-grid dash-skeleton" id="tarjetas" data-draw="cards" style="min-height:220px">—</div>
 
   <section class="ol-panel" aria-labelledby="h-viento">
-    <div><h2 id="h-viento">Wind at the buoys</h2><p class="ol-sub">Last 48 hours. Strong wind roughens the sea even with small swell.</p></div>
-    <div class="ol-chart dash-skeleton" id="grafica-viento" data-draw="windChart">—</div>
-    <p class="ol-cmpfoot">The south and east coasts have no wave buoy.</p>
+    <div><h2 id="h-viento">Measured wind</h2><p class="ol-sub">Last 48 hours, in knots (kt). Strong wind stirs up the sea even when the underlying swell is small.</p></div>
+    <div class="ol-chart dash-skeleton" id="grafica-viento" data-draw="windChart" data-source="olas latest">—</div>
+  </section>
+
+  <section class="ol-panel" aria-labelledby="h-hist">
+    <div><h2 id="h-hist">How accurate was the forecast?</h2><p class="ol-sub">We save what the buoys measured each hour and the model forecast at each buoy as it stood a day earlier. Solid line: the buoy. Dashed line: what was forecast for that hour 18 to 48 hours ahead. The forecast is taken at the exact position of each buoy, so a difference means the model missed, not that they are different places.</p></div>
+    <div class="ol-chart" id="grafica-hist" data-draw="histChart"></div>
+    <p class="ol-sub" id="resumen-hist" data-draw="histNote"></p>
   </section>
 
   <details id="notas">
-    <summary>Labels, methods and sources</summary>
-    <ul>
-      <li>Labels are this page’s own, not official warnings.</li>
-      <li>Waves: calm under 2 ft · mild 2 to 4 · moderate 4 to 6 · strong 6 or more. Height is the significant height: the average of the highest third of the waves, so single waves can be bigger.</li>
-      <li>Wind: light under 12 kt · moderate 12 to 18 · strong 18 or more.</li>
-      <li>Power: weak under 3 kW/m · solid 3 to 10 · strong 10 to 30 · very strong over 30.</li>
-      <li>Period: seconds between waves; longer carries more energy. Direction: where the swell comes from.</li>
-      <li>Forecast: NOAA GFS-Wave, about 18 km grid, read at each beach. It sees the open sea, not reefs or coves.</li>
-      <li>Secret Spot and Playa Machuca use the nearest beach’s forecast (Middles, Los Tubos).</li>
-      <li>Best time compares 9 AM and 3 PM: for surfing it scores size, period and wind; for swimming, the calmest sea and wind.</li>
-      <li>Seabed: NOAA NCEI. Aviones and Tocones are reefs, so they are left out of How the wave reaches the beach.</li>
-      <li>Sources (NOAA, public domain): <a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">NDBC buoys</a> with CariCOOS · <a href="https://polar.ncep.noaa.gov/waves/" target="_blank" rel="noopener">GFS-Wave</a> · <a href="https://www.weather.gov/sju/" target="_blank" rel="noopener">NWS San Juan</a> wind · <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides &amp; Currents</a> · <a href="https://polar.ncep.noaa.gov/global/" target="_blank" rel="noopener">RTOFS</a> currents · <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> coastline.</li>
-      <li>Informational, not an official forecast. For high surf and rip currents, check NWS San Juan. All times are Puerto Rico time.</li>
-    </ul>
+    <summary>How to read the labels and where each number comes from</summary>
+    <p>Calm, mild, moderate and strong are categories of this page, not official warnings. Waves: calm under 2 ft, mild 2 to 4 ft, moderate 4 to 6 ft, strong 6 ft or more. Wind: light under 12 kt, moderate 12 to 18 kt, strong 18 kt or more. The period is the time between one wave and the next; with more seconds the swell carries more energy. The direction says where it comes from.</p>
+    <p>The buoys measure offshore. The forecast is the NOAA GFS-Wave model (WaveWatch III), a grid of about 18 km, read at the exact spot of each beach (cells over land are skipped and the nearest sea cells are used). The wave period is the model's mean period converted to the peak period the buoys report. The model sees the open sea, not the reef or the cove, and it can run higher or lower than what the buoy measures (see the accuracy history). Only the Rincón and Arecibo buoys measure waves; San Juan, Ponce and Vieques report wind only. For high surf or rip current warnings, check the National Weather Service in San Juan. Times are Puerto Rico time.</p>
+    <p>Wave power: the energy carried by each meter of wave front, in kilowatts per meter (kW/m), worked out from the forecast height and period (a small wave with a long period can push harder than a big, short one). Labels on this page: weak under 3 kW/m, solid 3 to 10, strong 10 to 30 and very strong over 30. Tide: predicted times and heights from the NOAA tide stations nearest to each beach (Mayagüez, Aguadilla, Arecibo, San Juan and others), measured from the average lowest tide. Wind: National Weather Service forecast for each beach. In Puerto Rico the tide rises and falls only a few decimeters, but it changes how much water is over the bottom, so it moves the spot where the wave breaks.</p>
+    <p>The animation draws the waves with the height to scale (the same in all of them), one cycle per period and the direction they come from. It is an illustration made from the data, not a real picture of the sea.</p>
+    <p>Currents: the NOAA RTOFS Global ocean model (HYCOM), a grid of about 9 km, at the sea surface, every 6 hours for 7 days. It runs once a day. The arrows point to where the water is going. The model sees the open sea: it does not resolve rip currents, reefs or the water right at the shoreline, and the value shown for each beach is the nearest sea cell of the model.</p>
   </details>
+  <p class="ol-src">All data comes from the U.S. government (NOAA), public domain: <a href="https://www.ndbc.noaa.gov/" target="_blank" rel="noopener">National Data Buoy Center</a> (buoys, with CariCOOS), the <a href="https://polar.ncep.noaa.gov/waves/" target="_blank" rel="noopener">NOAA/NCEP GFS-Wave model</a> (wave forecast), the <a href="https://www.weather.gov/sju/" target="_blank" rel="noopener">National Weather Service in San Juan</a> (wind forecast) <a href="https://tidesandcurrents.noaa.gov/" target="_blank" rel="noopener">NOAA Tides &amp; Currents</a> (tide predictions) and the <a href="https://polar.ncep.noaa.gov/global/" target="_blank" rel="noopener">NOAA/NCEP RTOFS Global ocean model</a> (currents, read from NOAA Open Data on AWS). The coastline on the currents map is from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>, public domain. Playa Machuca and Secret Spot use the forecast of the nearest beach (Los Tubos, about 5 km to the east, and Middles, about 500 m to the east). The best time is chosen between the morning and afternoon forecast: it scores wave size, period and wind (offshore wind helps surfing, onshore wind breaks the wave up) and, for swimming, the calmest sea and wind. Seabed: NOAA coastal relief model (NCEI), measured along a straight line from each beach out to sea; for Guajataca, Puerto Hermina, Kikitas and La Perla it comes from the NOAA NCEI elevation mosaic. Aviones and Tocones are reef breaks and the seabed data there does not show the reef, so they are left out of how the wave reaches the beach. To understand how the seabed affects the wave we consulted studies from the USGS and CariCOOS. This page is informational and not an official forecast.</p>
 </div>
 
 
@@ -211,6 +217,26 @@ rel="stylesheet">
 
     <div class="pie-base">
       <p>&copy; <span data-anio>2026</span> Nativo Experience Puerto Rico</p>
+      <div class="redes redes-oscuro">
+        <p class="redes-titulo">Follow along</p>
+        <ul class="redes-lista" aria-label="Nativo on social media">
+          <li>
+            <a class="redes-boton" href="https://www.instagram.com/nativoexperiencepr/" target="_blank" rel="noopener noreferrer" title="Instagram · @nativoexperiencepr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span class="redes-texto">Instagram, @nativoexperiencepr (opens in a new tab)</span></a>
+          </li>
+          <li>
+            <a class="redes-boton" href="https://www.tiktok.com/@nativo.experience" target="_blank" rel="noopener noreferrer" title="TikTok · @nativo.experience"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg><span class="redes-texto">TikTok, @nativo.experience (opens in a new tab)</span></a>
+          </li>
+          <li>
+            <a class="redes-boton" href="https://www.youtube.com/@nativoexperiencepr" target="_blank" rel="noopener noreferrer" title="YouTube · @nativoexperiencepr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span class="redes-texto">YouTube, @nativoexperiencepr (opens in a new tab)</span></a>
+          </li>
+          <li>
+            <a class="redes-boton" href="https://www.facebook.com/nativoexperiencepr" target="_blank" rel="noopener noreferrer" title="Facebook · Nativo Experience Puerto Rico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span class="redes-texto">Facebook, Nativo Experience Puerto Rico (opens in a new tab)</span></a>
+          </li>
+          <li>
+            <a class="redes-boton" href="https://www.threads.com/@nativoexperiencepr" target="_blank" rel="noopener noreferrer" title="Threads · @nativoexperiencepr"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg><span class="redes-texto">Threads, @nativoexperiencepr (opens in a new tab)</span></a>
+          </li>
+        </ul>
+      </div>
     </div>
 
   </div>
@@ -218,7 +244,7 @@ rel="stylesheet">
 </footer>
 
 <script src="/assets/d3.min.js"></script>
-<script src="waves.js?v=20261222e"></script>
+<script src="waves.js?v=20261222d"></script>
 <script src="script.js?v=20261222a"></script>
 
 <script src="tours.js?v=20261217a"></script>
