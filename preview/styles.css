@@ -5384,8 +5384,8 @@ que se quedan como están.
 
 
 /* ---------- Botones de cristal sobre oscuro ----------
-   About y Contact usan los mismos: sus botones van sobre
-   fondo oscuro, como el hero del Home. WhatsApp y
+   About, Contact, Services y Tours usan los mismos: sus
+   botones van sobre fondo oscuro, como el hero del Home. WhatsApp y
    "Browse All Tours" llevan el aqua; el correo, el blanco. */
 
 #home .hero-cta-primary,
@@ -5393,7 +5393,9 @@ que se quedan como están.
 #home .featured-more a,
 .about-page .about-copy .button,
 .about-page .cierre-boton-blanco,
-.contact-page .cierre-boton-blanco{
+.contact-page .cierre-boton-blanco,
+body.services-page .svc-button-light,
+.services-page .cierre-boton-blanco{
   color:#ffffff;
 
   background:
@@ -5426,7 +5428,10 @@ que se quedan como están.
 
 #home .hero-cta-secondary,
 .about-page .cierre-boton-contorno,
-.contact-page .cierre-boton-contorno{
+.contact-page .cierre-boton-contorno,
+body.services-page .svc-button-ghost,
+.services-page .cierre-boton-contorno,
+.tours-page .tours-more button{
   color:#ffffff;
 
   background:
@@ -5451,7 +5456,9 @@ que se quedan como están.
 #home .featured-more a:hover,
 .about-page .about-copy .button:hover,
 .about-page .cierre-boton-blanco:hover,
-.contact-page .cierre-boton-blanco:hover{
+.contact-page .cierre-boton-blanco:hover,
+body.services-page .svc-button-light:hover,
+.services-page .cierre-boton-blanco:hover{
   color:#ffffff;
 
   background:
@@ -5462,7 +5469,10 @@ que se quedan como están.
 
 #home .hero-cta-secondary:hover,
 .about-page .cierre-boton-contorno:hover,
-.contact-page .cierre-boton-contorno:hover{
+.contact-page .cierre-boton-contorno:hover,
+body.services-page .svc-button-ghost:hover,
+.services-page .cierre-boton-contorno:hover,
+.tours-page .tours-more button:hover{
   color:#ffffff;
 
   background:
@@ -5478,12 +5488,15 @@ que se quedan como están.
 }
 
 
-/* ---------- Botones de cristal sobre claro ---------- */
+/* ---------- Botones de cristal sobre claro ----------
+   También los "Request a quote" de Services, sobre arena. */
 
 #home .reviews-button .button,
 #home .cierre-boton-blanco,
 #home .cierre-boton-blanco:link,
-#home .cierre-boton-blanco:visited{
+#home .cierre-boton-blanco:visited,
+body.services-page .svc-cta,
+body.services-page .svc-carta-action{
   color:var(--ocean);
 
   background:
@@ -5523,7 +5536,9 @@ que se quedan como están.
 
 #home .reviews-button .button:hover,
 #home .cierre-boton-blanco:hover,
-#home .cierre-boton-contorno:hover{
+#home .cierre-boton-contorno:hover,
+body.services-page .svc-cta:hover,
+body.services-page .svc-carta-action:hover{
   color:var(--ocean);
   border-color:var(--aqua-hondo);
 
