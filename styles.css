@@ -6373,3 +6373,261 @@ Plegables con el mismo gesto que los de Services
   }
 
 }
+
+
+/* ==========================================
+REDES · bloque de redes sociales
+
+Un solo componente, .redes, en tres sitios:
+· Pie de todas las páginas (sobre oscuro).
+· Cierre del Home (sobre claro) y de About (sobre oscuro),
+  en lugar de la línea de Instagram.
+· Contact, en la cuarta tarjeta de "Reach Us" (sobre claro).
+
+Botones: cuadrados de cristal de 44 px, como los demás
+botones del sitio (rectángulos, sin esquinas redondas).
+Logos: marcas oficiales en un solo color, sin alterar.
+========================================== */
+
+.redes{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 16px;
+}
+
+.redes-titulo{
+  margin:0;
+
+  font-size:.74rem;
+  font-weight:800;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+}
+
+.redes-lista{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+
+  margin:0;
+  padding:0;
+
+  list-style:none;
+}
+
+.redes-boton{
+  position:relative;
+
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+
+  width:44px;
+  height:44px;
+
+  border-radius:0;
+  text-decoration:none;
+
+  transition:background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.redes-boton svg{
+  display:block;
+
+  width:20px;
+  height:20px;
+
+  fill:currentColor;
+}
+
+.redes-boton:hover{
+  transform:translateY(-1px);
+}
+
+/* Nombre y usuario solo para lectores de pantalla:
+   el botón se lee "Instagram, @nativoexperiencepr" */
+.redes-texto{
+  position:absolute;
+
+  width:1px;
+  height:1px;
+  overflow:hidden;
+
+  clip:rect(0 0 0 0);
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+
+/* ---------- Cristal sobre oscuro: pie y cierre de About ---------- */
+
+.redes-oscuro .redes-titulo{
+  color:rgba(255,255,255,.7);
+}
+
+.redes-oscuro .redes-boton,
+.redes-oscuro .redes-boton:link,
+.redes-oscuro .redes-boton:visited{
+  color:#ffffff;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.34) 0%, rgba(255,255,255,.12) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(170,236,238,.75), rgba(133,206,209,0) 72%),
+    rgba(133,206,209,.22);
+  border:1px solid rgba(178,236,238,.7);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.85),
+    0 0 14px rgba(133,206,209,.22),
+    0 8px 20px rgba(0,0,0,.28);
+}
+
+.redes-oscuro .redes-boton:hover{
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.44) 0%, rgba(255,255,255,.18) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(190,242,244,1), rgba(133,206,209,0) 75%),
+    rgba(133,206,209,.5);
+  border-color:rgba(200,244,246,1);
+}
+
+.redes-oscuro .redes-boton:focus-visible{
+  outline:3px solid #a8e2e4;
+  outline-offset:3px;
+}
+
+
+/* ---------- Cristal sobre claro: cierre del Home y Contact ----------
+   Aqua Splash solo como relleno, con tinta oscura encima */
+
+.redes-claro .redes-titulo{
+  color:#056a7e;
+}
+
+.redes-claro .redes-boton,
+.redes-claro .redes-boton:link,
+.redes-claro .redes-boton:visited{
+  color:var(--ocean);
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.35) 49%, rgba(255,255,255,.05) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(190,240,242,.9), rgba(133,206,209,0) 70%),
+    rgba(133,206,209,.42);
+  border:1px solid rgba(62,158,163,.7);
+
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 12px rgba(133,206,209,.35),
+    0 8px 18px rgba(62,158,163,.22);
+}
+
+.redes-claro .redes-boton:hover{
+  border-color:#3e9ea3;
+
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.8) 0%, rgba(255,255,255,.35) 49%, rgba(255,255,255,0) 50%),
+    radial-gradient(ellipse 90% 70% at 50% 110%, rgba(200,244,246,1), rgba(133,206,209,0) 72%),
+    rgba(102,190,194,.72);
+}
+
+.redes-claro .redes-boton:focus-visible{
+  outline:3px solid #067b92;
+  outline-offset:3px;
+}
+
+@media (prefers-reduced-motion:reduce){
+  .redes-boton{ transition:none; }
+  .redes-boton:hover{ transform:none; }
+}
+
+
+/* ---------- Pie: los iconos van con el copyright ----------
+   En móvil arriba del copyright; desde 768 px, a la derecha */
+
+.pie-base{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:18px;
+
+  padding-top:20px;
+}
+
+.pie-base .redes{
+  order:-1;
+}
+
+@media (min-width:768px){
+
+  .pie-base{
+    flex-direction:row;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .pie-base .redes{
+    order:0;
+  }
+
+}
+
+
+/* ---------- Cierre (Home y About): una fila propia ---------- */
+
+.cierre-datos .cierre-redes{
+  flex-basis:100%;
+
+  padding:12px 0 4px;
+}
+
+
+/* ---------- Contact: cuarta tarjeta de "Reach Us" ---------- */
+
+.contacto-via-redes .redes{
+  margin-top:auto;
+  padding-top:14px;
+}
+
+.contacto-via-redes:hover{
+  background:transparent;
+}
+
+/* Las reglas de .cierre-datos (enlaces subrayados con icono
+   turquesa) no deben llegar a los botones */
+.cierre-datos a.redes-boton{
+  margin-block:0;
+}
+
+.cierre-datos .redes-boton svg,
+#home .cierre-datos .redes-boton svg{
+  width:20px;
+  height:20px;
+
+  color:inherit;
+}
+
+#home .cierre-datos .redes-claro .redes-boton{
+  color:var(--ocean);
+}
+
+/* En la tarjeta de Contact caben los cinco en una fila
+   aun con la columna más estrecha (unos 250 px) */
+.contacto-via-redes .redes-lista{
+  gap:6px;
+}
+
+/* .cierre-datos pone en fila propia de su 3.er elemento en
+   adelante; eso no debe tocar los iconos de dentro */
+.cierre .cierre-datos .redes-lista > li:nth-child(n){
+  flex-basis:auto;
+}
+
+/* Desde 1360 px Contact pone 4 tarjetas por fila y la
+   columna baja a unos 228 px: ahí, botones de 40 px
+   (es escritorio, con ratón) para que quepan los cinco */
+@media (min-width:1360px){
+  .contacto-via-redes .redes-boton{
+    width:40px;
+    height:40px;
+  }
+}
