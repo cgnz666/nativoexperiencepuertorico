@@ -79,7 +79,7 @@ BREAKS = [
  ('Middles', 'Middles', 'Isabela', 'Northwest', 18.512, -67.048), ('Jobos', 'Jobos', 'Isabela', 'Northwest', 18.511, -67.052),
  ('Guajataca', 'Guajataca', 'Quebradillas', 'Northwest', 18.489, -66.959), ('Puerto-Hermina', 'Puerto Hermina', 'Quebradillas', 'Northwest', 18.483, -66.903),
  ('Los-Tubos', 'Los Tubos', 'Manatí', 'North', 18.480, -66.509), ('Kikitas', 'Kikitas', 'Dorado', 'North', 18.480, -66.260), ('Pine-Grove', 'Pine Grove', 'Carolina', 'North', 18.454, -65.964),
- ('El-Escambron', 'El Escambrón', 'San Juan', 'North', 18.468, -66.084),
+ ('La-Perla', 'La Perla', 'San Juan', 'North', 18.469, -66.113), ('El-Escambron', 'El Escambrón', 'San Juan', 'North', 18.468, -66.084),
  ('Aviones', 'Aviones', 'Loíza', 'North', 18.451, -65.958), ('Tocones', 'Tocones', 'Loíza', 'North', 18.452, -65.956), ('Luquillo-La-Selva', 'Luquillo La Selva', 'Luquillo', 'Northeast', 18.387, -65.713),
  ('Luquillo-La-Pared', 'Luquillo La Pared', 'Luquillo', 'Northeast', 18.385, -65.726), ('Palmas-Del-Mar', 'Palmas del Mar', 'Humacao', 'East', 18.084, -65.828),
  ('Playa-El-Cocal', 'Playa El Cocal', 'Yabucoa', 'Southeast', 18.047, -65.818), ('Pozuelo', 'Pozuelo', 'Guayama', 'South', 17.957, -66.150),
