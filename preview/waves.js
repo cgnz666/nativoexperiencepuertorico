@@ -37,7 +37,7 @@ const dash = (() => {
 })();
 
 /* Datos publicados junto a la página */
-const FILES = ['olas', 'pronostico', 'pron_boyas', 'fondo', 'hist_boya', 'hist_pron'];
+const FILES = ['olas', 'pronostico', 'pron_boyas', 'fondo', 'hist_boya', 'hist_pron', 'corrientes'];
 const LIVE = ['olas', 'pronostico', 'pron_boyas', 'hist_boya', 'hist_pron'];
 function loadFile(id, fresh) {
   return fetch('waves-data/' + id + '.json' + (fresh ? '?t=' + Date.now() : ''), { cache: fresh ? 'no-store' : 'default' })
@@ -376,7 +376,15 @@ dash.calc('histSum', {
       S.chips = mk('div', null, 'ol-chips'); S.chips.setAttribute('role', 'group'); S.chips.setAttribute('aria-label', 'Choose a beach');
       S.read = mk('div', null, 'ol-read'); S.read.setAttribute('aria-live', 'polite');
       S.cv = mk('div', null, 'ol-cv'); S.canvas = document.createElement('canvas'); S.canvas.setAttribute('role', 'img'); S.canvas.setAttribute('aria-label', 'Animated waves showing the height, period and direction of the forecast for the chosen beach'); S.cv.append(S.canvas);
-      const key = mk('div', null, 'ol-key'); const k1 = mk('span'); k1.append(mk('i'), 'Forecast waves for the beach'); const k2 = mk('span'); k2.append(mk('i', null, 'd'), 'Buoy (only at the time of the latest reading)'); key.append(k1, k2, mk('span', 'Same height scale for all waves'));
+      // Leyenda: un dibujo pequeño de cada marca de la animación y qué significa
+      const key = mk('div', null, 'ol-key');
+      const kItem = (cls, title, text) => { const r = mk('div', null, 'ol-kitem'); const t = mk('p'); t.append(mk('b', title), ' ' + text); r.append(mk('i', null, cls), t); return r; };
+      key.append(
+        kItem('ln', 'Waves.', 'The waves are drawn from the NOAA wave model forecast for the chosen beach: height, period and direction. The height is the significant height: the average of the highest third of the waves, so single waves can be bigger.'),
+        kItem('d', 'Buoy.', 'Dashed line: what the nearest buoy measured. It shows only at the time of the latest reading.'),
+        kItem('foam', 'Glow on the crest.', 'Foam on the tops of the tallest waves in each set. It gets brighter as the waves get bigger.'),
+        kItem('spray', 'Small white dots.', 'Spray coming off the crest. It drifts the way the swell is heading and flies farther with more wind.'),
+        kItem('rule', '2 ft ruler.', 'The gap between its two ticks equals 2 ft (61 cm) of wave height on the front row of waves. The rows behind look smaller because they are farther away.'));
       S.play = mk('button', '▶', 'ol-play'); S.play.type = 'button'; S.play.setAttribute('aria-label', 'Play the forecast for the coming days');
       S.range = document.createElement('input'); S.range.type = 'range'; S.range.min = '0'; S.range.max = '0'; S.range.step = '1'; S.range.value = '0'; S.range.className = 'ol-range'; S.range.id = 'tiempo'; S.range.setAttribute('aria-label', 'Forecast time');
       S.days = mk('div', null, 'ol-days'); S.slot = mk('div', '—', 'ol-slot');
@@ -468,8 +476,10 @@ dash.calc('histSum', {
         /* Olas trocoidales (de Gerstner): crestas afiladas y valles amplios, como el mar de verdad. */
         const NL = 6;
         const surface = (ft, per, ph, i, wnd) => {
-          const f = i / (NL - 1), base = H * (0.40 + 0.30 * f), scale = 0.16 + 0.84 * f, lam = 2.2 * per * per * (0.32 + 0.68 * f);
-          const k = TAU / lam, amp = Math.min(H * 0.3, ft * PPF / 2) * scale, a1 = Math.min(amp, 0.86 / k), spd = 0.45 + 0.55 * f;
+          const f = i / (NL - 1), base = H * (0.40 + 0.30 * f), scale = 0.16 + 0.84 * f;
+          // la altura va siempre a escala con la regla; si la ola saldría demasiado empinada, se alarga en vez de recortarla
+          const amp = Math.min(H * 0.3, ft * PPF / 2) * scale, lam = Math.max(2.2 * per * per * (0.32 + 0.68 * f), TAU * amp / 0.86);
+          const k = TAU / lam, a1 = amp, spd = 0.45 + 0.55 * f;
           const k2 = k * 1.9, a2 = Math.min(a1 * 0.24, 0.5 / k2), ch = Math.min(3, wnd * 0.2) * scale;
           const pts = [];
           for (let u = -30; u <= W + 30; u += 3) {
@@ -899,6 +909,282 @@ dash.calc('histSum', {
     if (!state(el, o, 'the chart') || L.status !== 'ok') return;
     const mkS = (id, i) => { const rows = o.data.filter((r) => r.station === id && r.wind_kt != null); const lv = L.data.find((q) => q.station === id); return { name: rows[0] ? rows[0].name : id, color: COLORS[i], pts: rows.map((r) => ({ t: local(r.time), v: r.wind_kt })).sort((a, b) => a.t - b.t), legend: lv && lv.wind_kt != null ? mk('b', f1(lv.wind_kt) + ' kt', null, M('wind_kt', 'station=' + id)) : null }; };
     lineChart(el, { unit: 'kt', label: 'Wind at San Juan, Ponce and Vieques, last 48 hours', series: [mkS('41053', 0), mkS('42085', 1), mkS('41056', 2)] });
+  });
+
+  /* ---------- Corrientes: mapa del modelo RTOFS de NOAA alrededor de la isla ----------
+     Capa fija (color por velocidad, flechas y costa) en un lienzo, estelas que se mueven
+     con la corriente en otro encima, y las playas como botones HTML por encima de todo. */
+  const KT = 0.0194384;   // cm/s a nudos
+  const PX = 70;          // píxeles por segundo por cada nudo en las estelas
+  const SPEED = [[0, '#06283a'], [0.15, '#0b4d66'], [0.3, '#0c7f99'], [0.5, '#2fb7c9'], [0.7, '#9ddcc6'], [0.9, '#f0d68a'], [1.2, '#f19a6a']];
+  const WORDS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+  const toward = (u, v) => WORDS[Math.round(((Math.atan2(u, v) * 180 / Math.PI + 360) % 360) / 45) % 8];
+  const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const SPEED_RGB = SPEED.map(([k, c]) => [k, rgbOf(c)]);
+  const colorAt = (kt) => {
+    if (kt <= SPEED_RGB[0][0]) return SPEED_RGB[0][1];
+    for (let i = 1; i < SPEED_RGB.length; i++) {
+      const [k1, c1] = SPEED_RGB[i], [k0, c0] = SPEED_RGB[i - 1];
+      if (kt <= k1) { const f = (kt - k0) / (k1 - k0); return c0.map((v, j) => Math.round(v + (c1[j] - v) * f)); }
+    }
+    return SPEED_RGB[SPEED_RGB.length - 1][1];
+  };
+  const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  let coastP = null;
+  const coast = () => coastP || (coastP = fetch('assets/waves/pr-costa.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
+
+  dash.draw('currents', {
+    mount(el) {
+      const S = { d: null, idx: 0, playing: false, timer: 0, raf: 0, parts: [], view: null, rings: [], beaches: [] };
+      S.read = mk('p', null, 'ol-cread'); S.read.setAttribute('aria-live', 'polite');
+      S.box = mk('div', null, 'ol-cmap');
+      S.base = document.createElement('canvas'); S.flow = document.createElement('canvas'); S.flow.setAttribute('aria-hidden', 'true');
+      S.base.setAttribute('role', 'img');
+      S.pins = mk('div', null, 'ol-cpins');
+      S.tip = mk('div', null, 'ol-ctip'); S.tip.hidden = true;
+      S.box.append(S.base, S.flow, S.pins, S.tip);
+      S.play = mk('button', '▶', 'ol-play'); S.play.type = 'button'; S.play.setAttribute('aria-label', 'Play the current forecast for the coming days');
+      S.range = document.createElement('input'); S.range.type = 'range'; S.range.min = '0'; S.range.step = '1'; S.range.className = 'ol-range'; S.range.setAttribute('aria-label', 'Current forecast time');
+      S.days = mk('div', null, 'ol-days'); S.slot = mk('div', '—', 'ol-slot');
+      const scrub = mk('div', null, 'ol-scrub'); scrub.append(S.range, S.days);
+      const ctl = mk('div', null, 'ol-ctl'); ctl.append(S.play, scrub, S.slot);
+
+      // Leyenda: barra de colores en nudos y qué es cada marca
+      const leg = mk('div', null, 'ol-cleg');
+      const scale = mk('div', null, 'ol-cscale');
+      const barEl = mk('div', null, 'ol-cbar');
+      const top = SPEED[SPEED.length - 1][0];
+      barEl.style.background = 'linear-gradient(90deg,' + SPEED.map(([k, c]) => c + ' ' + Math.round(k / top * 100) + '%').join(',') + ')';
+      const ticks = mk('div', null, 'ol-cticks');
+      [0, 0.25, 0.5, 0.75, 1].forEach((k) => { const t = mk('span', k === 1 ? '1+ kt' : String(k)); t.style.left = (k / top * 100) + '%'; ticks.append(t); });
+      scale.append(mk('b', 'Current speed at the surface'), barEl, ticks, mk('small', '1 knot (kt) ≈ 1.15 mph ≈ half a meter per second'));
+      const item = (cls, text) => { const r = mk('div', null, 'ol-citem'); r.append(mk('i', null, cls), mk('span', text)); return r; };
+      const items = mk('div', null, 'ol-citems');
+      items.append(
+        item('ar', 'Arrows and moving streaks point to where the water is going, not where it comes from. Longer arrow, faster water.'),
+        item('pin', 'Beaches. The number is the forecast wave height there. Tap a beach to see its current.'),
+        item('warn', 'This is the open-sea current on a grid of about 9 km. It does not show rip currents, the narrow channels right at the beach that pull swimmers out. For rip current warnings, check the National Weather Service in San Juan.'));
+      leg.append(scale, items);
+      S.when = mk('p', null, 'ol-cwhen');
+      el.replaceChildren(S.read, S.box, ctl, leg, S.when);
+
+      const fmt = (iso) => { const d = local(iso); return DAYS[d.getUTCDay()] + ' ' + d.getUTCDate() + ' · ' + hm(d).replace(':00', ''); };
+
+      // Campo de corrientes en una celda (u, v en cm/s) con interpolación entre vecinas de mar
+      S.cell = (U, V, fy, fx) => {
+        const d = S.d, ny = d.lat.length, nx = d.lon.length;
+        const y0 = Math.max(0, Math.min(ny - 1, Math.floor(fy))), x0 = Math.max(0, Math.min(nx - 1, Math.floor(fx)));
+        const y1 = Math.min(ny - 1, y0 + 1), x1 = Math.min(nx - 1, x0 + 1), ty = Math.max(0, Math.min(1, fy - y0)), tx = Math.max(0, Math.min(1, fx - x0));
+        let su = 0, sv = 0, sw = 0;
+        [[y0, x0, (1 - ty) * (1 - tx)], [y0, x1, (1 - ty) * tx], [y1, x0, ty * (1 - tx)], [y1, x1, ty * tx]].forEach(([y, x, w]) => {
+          const k = y * nx + x; if (U[k] == null || w <= 0) return; su += U[k] * w; sv += V[k] * w; sw += w; });
+        return sw > 0.05 ? [su / sw, sv / sw] : null;
+      };
+      // Índice fraccional dentro de un eje que puede no ser uniforme
+      const frac = (arr, val) => {
+        const asc = arr[arr.length - 1] > arr[0], n = arr.length;
+        if (asc ? val <= arr[0] : val >= arr[0]) return 0;
+        if (asc ? val >= arr[n - 1] : val <= arr[n - 1]) return n - 1;
+        let lo = 0, hi = n - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (asc ? arr[mid] <= val : arr[mid] >= val) lo = mid; else hi = mid; }
+        return lo + (val - arr[lo]) / (arr[hi] - arr[lo]);
+      };
+      S.at = (lon, lat, i) => S.cell(S.d.u[i], S.d.v[i], frac(S.d.lat, lat), frac(S.d.lon, lon));
+      // Celda de mar más cercana a una playa (el punto exacto suele caer en tierra a 9 km)
+      S.near = (lon, lat, i) => {
+        const d = S.d, nx = d.lon.length, U = d.u[i], V = d.v[i];
+        let best = null, bd = 1e9;
+        d.lat.forEach((la, y) => d.lon.forEach((lo, x) => {
+          const k = y * nx + x; if (U[k] == null) return;
+          const dd = (la - lat) ** 2 + ((lo - lon) * Math.cos(lat * Math.PI / 180)) ** 2;
+          if (dd < bd) { bd = dd; best = [U[k], V[k]]; }
+        }));
+        return best && Math.sqrt(bd) < 0.2 ? best : null;
+      };
+
+      S.layout = () => {
+        const d = S.d; if (!d) return false;
+        const W = Math.max(280, Math.round(S.box.clientWidth));
+        const lon0 = Math.min(...d.lon), lon1 = Math.max(...d.lon), la0 = Math.min(...d.lat), la1 = Math.max(...d.lat);
+        const mN = merc(la1), mS = merc(la0), lonRad = (lon1 - lon0) * Math.PI / 180;
+        let H = Math.round(W * (mN - mS) / lonRad), span = lon1 - lon0, c = (lon0 + lon1) / 2;
+        // En pantallas estrechas el mapa entero quedaría muy bajito: se acerca a la isla
+        // (de Rincón a Vieques y Culebra) y se deja la altura que eso pida
+        if (H < 300) { span = 2.4; c = -66.27; H = Math.round(W * (mN - mS) / (span * Math.PI / 180)); }
+        const L0 = Math.max(lon0, Math.min(c - span / 2, lon1 - span)), L1 = L0 + span;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        S.view = { W, H, L0, L1, mN, mS, dpr,
+          x: (lon) => (lon - L0) / (L1 - L0) * W, y: (lat) => (mN - merc(lat)) / (mN - mS) * H,
+          lon: (px) => L0 + px / W * (L1 - L0), lat: (py) => { const m = mN - py / H * (mN - mS); return (2 * Math.atan(Math.exp(m)) - Math.PI / 2) * 180 / Math.PI; } };
+        S.box.style.height = H + 'px';
+        [S.base, S.flow].forEach((cv) => { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); });
+        return true;
+      };
+
+      S.render = () => {
+        const d = S.d, v = S.view; if (!d || !v) return;
+        const i = S.idx, x = S.base.getContext('2d'), { W, H, dpr } = v;
+        x.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // 1. color por velocidad, a un tercio de resolución y suavizado al escalar
+        const sc = 3, w = Math.ceil(W / sc), h = Math.ceil(H / sc), img = new ImageData(w, h);
+        const fxs = Array.from({ length: w }, (_, px) => frac(d.lon, v.lon(px * sc))), fys = Array.from({ length: h }, (_, py) => frac(d.lat, v.lat(py * sc)));
+        for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+          const c = S.cell(d.u[i], d.v[i], fys[py], fxs[px]), o = (py * w + px) * 4;
+          const rgb = colorAt(c ? Math.hypot(c[0], c[1]) * KT : 0);
+          img.data[o] = rgb[0]; img.data[o + 1] = rgb[1]; img.data[o + 2] = rgb[2]; img.data[o + 3] = 255;
+        }
+        const off = document.createElement('canvas'); off.width = w; off.height = h; off.getContext('2d').putImageData(img, 0, 0);
+        x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(off, 0, 0, w * sc, h * sc);
+        // 2. flechas en una retícula regular de pantalla
+        const step = W < 600 ? 34 : 40;
+        x.strokeStyle = 'rgba(255,255,255,.55)'; x.fillStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.2; x.lineCap = 'round';
+        for (let py = step / 2; py < H; py += step) for (let px = step / 2; px < W; px += step) {
+          const c = S.at(v.lon(px), v.lat(py), i); if (!c) continue;
+          const kt = Math.hypot(c[0], c[1]) * KT; if (kt < 0.03) continue;
+          const len = 6 + Math.min(1, Math.sqrt(kt / 1.1)) * 14, a = Math.atan2(-c[1], c[0]);
+          const ex = px + Math.cos(a) * len / 2, ey = py + Math.sin(a) * len / 2;
+          x.beginPath(); x.moveTo(px - Math.cos(a) * len / 2, py - Math.sin(a) * len / 2); x.lineTo(ex, ey); x.stroke();
+          x.beginPath(); x.moveTo(ex, ey); x.lineTo(ex - Math.cos(a - 0.45) * 5, ey - Math.sin(a - 0.45) * 5); x.lineTo(ex - Math.cos(a + 0.45) * 5, ey - Math.sin(a + 0.45) * 5); x.closePath(); x.fill();
+        }
+        // 3. la isla encima
+        x.beginPath();
+        S.rings.forEach((r) => r.forEach(([lo, la], j) => (j ? x.lineTo(v.x(lo), v.y(la)) : x.moveTo(v.x(lo), v.y(la)))));
+        x.fillStyle = '#0d3a44'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 1.2; x.stroke();
+      };
+
+      // Estelas: partículas que avanzan con la corriente y se desvanecen
+      S.spawn = (p) => { const v = S.view; p.x = Math.random() * v.W; p.y = Math.random() * v.H; p.age = 0; p.life = 2 + Math.random() * 3; return p; };
+      S.tick = (ms) => {
+        if (!S.box.isConnected) return;
+        if (!S.onScreen || document.hidden) { S.last = 0; S.raf = requestAnimationFrame(S.tick); return; }
+        const v = S.view, d = S.d;
+        if (v && d) {
+          const dt = Math.min(0.05, ((ms - (S.last || ms)) / 1000) || 0.016); S.last = ms;
+          const x = S.flow.getContext('2d'); x.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
+          x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,.09)'; x.fillRect(0, 0, v.W, v.H);
+          x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 1.3; x.lineCap = 'round';
+          const want = Math.round(v.W * v.H / 1100);
+          while (S.parts.length < want) S.parts.push(S.spawn({}));
+          S.parts.length = want;
+          x.beginPath();
+          S.parts.forEach((p) => {
+            const c = S.at(v.lon(p.x), v.lat(p.y), S.idx); p.age += dt;
+            if (!c || p.age > p.life || p.x < 0 || p.x > v.W || p.y < 0 || p.y > v.H) { S.spawn(p); return; }
+            const nx = p.x + c[0] * KT * PX * dt, ny = p.y - c[1] * KT * PX * dt;   // u al este, v al norte
+            x.moveTo(p.x, p.y); x.lineTo(nx, ny); p.x = nx; p.y = ny;
+          });
+          x.stroke();
+        }
+        S.raf = requestAnimationFrame(S.tick);
+      };
+
+      S.pinsDraw = () => {
+        const d = S.d, v = S.view; if (!d || !v) return;
+        const t = Date.parse(d.times[S.idx]), p = dash.data('pronostico'), rows = p.status === 'ok' ? p.data : [];
+        // cada punto ocupa su sitio; las etiquetas buscan hueco a la derecha o a la izquierda
+        const vis = d.beaches.filter((b) => { const px = v.x(b.lon), py = v.y(b.lat); return px >= 6 && px <= v.W - 6 && py >= 6 && py <= v.H - 6; });
+        const boxes = vis.map((b) => [v.x(b.lon) - 6, v.y(b.lat) - 6, 12, 12]);
+        // corriente en el mar más cercano y la ola del pronóstico más cercano a esa hora
+        const info = (bb) => {
+          const cc = S.near(bb.lon, bb.lat, S.idx);
+          let ww = null, wd = 6.5 * 3600e3;
+          rows.forEach((r) => { if (r.slug !== bb.slug) return; const dd = Math.abs(Date.parse(r.time) - t); if (dd < wd) { wd = dd; ww = r; } });
+          return { name: bb.name, ft: ww ? ww.height_ft : null, cur: cc ? f1(Math.hypot(cc[0], cc[1]) * KT) + ' kt toward the ' + toward(cc[0], cc[1]) : 'no model data this close to shore',
+            wave: ww ? f1(ww.height_ft) + ' ft every ' + ww.period_s + ' s (' + fmt(ww.time) + ' forecast)' : null };
+        };
+        S.pins.replaceChildren();
+        vis.forEach((b) => {
+          const px = v.x(b.lon), py = v.y(b.lat);
+          const btn = mk('button', null, 'ol-cpin'); btn.type = 'button';
+          btn.style.left = px + 'px'; btn.style.top = py + 'px';
+          const me = info(b), label = me.ft != null ? f1(me.ft) + ' ft' : '';
+          const pill = mk('span', label, 'ol-cpill');
+          // la etiqueta se pinta solo si no choca con otra; el punto siempre
+          const bw = 48, bh = 22, by = py - bh / 2;
+          const fits = (bx) => bx >= 2 && bx + bw <= v.W - 2 && !boxes.some((q) => bx < q[0] + q[2] && q[0] < bx + bw && by < q[1] + q[3] && q[1] < by + bh);
+          const side = !label ? null : fits(px + 8) ? 'r' : fits(px - 8 - bw) ? 'l' : null;
+          if (side) { boxes.push([side === 'r' ? px + 8 : px - 8 - bw, by, bw, bh]); if (side === 'l') pill.classList.add('l'); } else pill.hidden = true;
+          btn.append(mk('i'), pill);
+          btn.setAttribute('aria-label', me.name + ': current ' + me.cur + (me.wave ? '; waves ' + me.wave : ''));
+          // las playas que caen casi en el mismo punto salen juntas, porque un dedo no las separa
+          const group = [b, ...vis.filter((o) => o !== b && Math.hypot(v.x(o.lon) - px, v.y(o.lat) - py) < 20)];
+          const show = () => {
+            S.tip.replaceChildren(...group.map(info).flatMap((q) => [mk('b', q.name), mk('span', 'Current: ' + q.cur), ...(q.wave ? [mk('span', 'Waves: ' + q.wave)] : [])]));
+            S.tip.hidden = false;
+            const tw = S.tip.offsetWidth, th = S.tip.offsetHeight;
+            S.tip.style.left = Math.max(6, Math.min(v.W - tw - 6, px - tw / 2)) + 'px';
+            S.tip.style.top = (py - th - 12 < 6 ? py + 14 : py - th - 12) + 'px';
+          };
+          // con ratón se abre al pasar por encima; con el dedo, al tocar (y se cierra tocando el mar)
+          btn.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+          btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') S.tip.hidden = true; });
+          btn.addEventListener('focus', show); btn.addEventListener('click', show);
+          btn.addEventListener('blur', () => { S.tip.hidden = true; });
+          S.pins.append(btn);
+        });
+      };
+
+      S.readout = () => {
+        const d = S.d, i = S.idx;
+        let best = null;
+        d.beaches.forEach((b) => { const c = S.near(b.lon, b.lat, i); if (!c) return; const kt = Math.hypot(c[0], c[1]) * KT; if (!best || kt > best.kt) best = { b, kt, c }; });
+        let sum = 0, n = 0; d.u[i].forEach((u, k) => { if (u == null) return; sum += Math.hypot(u, d.v[i][k]) * KT; n++; });
+        S.read.replaceChildren();
+        S.read.append(fmt(d.times[i]) + ': around the island the water moves at about ', mk('b', f1(n ? sum / n : 0) + ' kt'), ' on average.');
+        if (best) S.read.append(' Strongest near a beach: ', mk('b', best.b.name), ', ', mk('b', f1(best.kt) + ' kt'), ' toward the ' + toward(best.c[0], best.c[1]) + '.');
+        S.base.setAttribute('aria-label', 'Map of surface ocean currents around Puerto Rico for ' + fmt(d.times[i]) + '. ' + S.read.textContent);
+        S.slot.textContent = fmt(d.times[i]) + (Math.abs(Date.parse(d.times[i]) - Date.now()) <= 3 * 3600e3 ? ' (now)' : Date.parse(d.times[i]) < Date.now() ? ' (past)' : '');
+      };
+
+      S.setIdx = (i) => {
+        S.idx = Math.max(0, Math.min(S.d.times.length - 1, i)); S.range.value = String(S.idx);
+        S.render(); S.pinsDraw(); S.readout(); S.tip.hidden = true;
+        if (reduce && S.view) S.flow.getContext('2d').clearRect(0, 0, S.flow.width, S.flow.height);
+      };
+      S.range.addEventListener('input', () => { S.stop(); S.setIdx(+S.range.value); });
+      S.stop = () => { S.playing = false; clearInterval(S.timer); S.play.textContent = '▶'; S.play.setAttribute('aria-label', 'Play the current forecast for the coming days'); };
+      S.play.addEventListener('click', () => {
+        if (!S.d) return;
+        if (S.playing) { S.stop(); return; }
+        S.playing = true; S.play.textContent = '❚❚'; S.play.setAttribute('aria-label', 'Pause');
+        if (S.idx >= S.d.times.length - 1) S.setIdx(0);
+        S.timer = setInterval(() => { if (S.idx >= S.d.times.length - 1) { S.stop(); return; } S.setIdx(S.idx + 1); }, 1100);
+      });
+      S.box.addEventListener('click', (ev) => { if (!ev.target.closest('.ol-cpin')) S.tip.hidden = true; });
+      let rt = 0;
+      // en el iPhone la barra del navegador cambia el alto al hacer scroll: solo se redibuja si cambia el ancho
+      S.onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (!S.view || Math.max(280, Math.round(S.box.clientWidth)) === S.view.W) return; if (S.layout()) { S.parts.length = 0; S.setIdx(S.idx); } }, 150); };
+      window.addEventListener('resize', S.onResize);
+      S.onScreen = true;
+      if ('IntersectionObserver' in window) new IntersectionObserver((es) => { S.onScreen = es[es.length - 1].isIntersecting; }).observe(S.box);
+      coast().then((r) => { S.rings = r; if (S.view) S.render(); });
+      return S;
+    },
+    update(el, S) {
+      const g = dash.data('corrientes');
+      if (g.status === 'error' || g.status === 'missing') { S.read.textContent = 'Could not load the current forecast. Reload the page in a moment.'; return; }
+      if (g.status !== 'ok') return;
+      const first = S.d !== g.data;
+      if (first) {
+        S.d = g.data;
+        const d = S.d, now = Date.now();
+        S.range.max = String(d.times.length - 1);
+        let k = d.times.findIndex((t) => Date.parse(t) >= now - 3 * 3600e3); if (k < 0) k = d.times.length - 1;
+        // etiquetas de días debajo de la barra: cada día ocupa lo que ocupan sus horas
+        const perDay = [];
+        d.times.forEach((t) => { const dd = local(t), last = perDay[perDay.length - 1];
+          if (last && last.date === dd.getUTCDate()) last.n++; else perDay.push({ date: dd.getUTCDate(), name: DAYS[dd.getUTCDay()], n: 1 }); });
+        S.days.replaceChildren(...perDay.map((q) => { const sp = mk('span', q.n > 1 ? q.name : ''); sp.style.flex = q.n + ' 1 0'; sp.style.minWidth = '0'; return sp; }));
+        const age = (now - Date.parse(d.cycle + 'T00:00Z')) / 3600e3;
+        S.when.textContent = 'NOAA ocean model (RTOFS) run of ' + d.cycle + ', 6-hour steps for 7 days, refreshed once a day.' + (age > 54 ? ' The newest run has not arrived yet, so these are older numbers.' : '');
+        S.when.classList.toggle('warn', age > 54);
+        if (S.layout()) S.setIdx(k);
+        if (!reduce && !S.raf) S.raf = requestAnimationFrame(S.tick);
+      }
+      // las alturas de ola salen del pronóstico: se repintan solo si ese archivo cambió
+      const pr = dash.data('pronostico');
+      if (S.view && pr.status === 'ok' && S.pron !== pr.data) { S.pron = pr.data; if (!first) S.pinsDraw(); }
+    }
   });
 })();
 
