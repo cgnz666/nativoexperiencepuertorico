@@ -29,7 +29,8 @@
         "San Juan",
         "San Lorenzo"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1213460?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1213460?partialView=1",
+      "slug": "san-lorenzo-coffee"
     },
     {
       "id": "1198170",
@@ -52,7 +53,8 @@
       "places": [
         "El Yunque"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1198170?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1198170?partialView=1",
+      "slug": "el-yunque-waterfalls"
     },
     {
       "id": "1174842",
@@ -79,7 +81,8 @@
         "San Juan",
         "Guavate"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174842?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174842?partialView=1",
+      "slug": "ponce-road-trip"
     },
     {
       "id": "1174843",
@@ -112,7 +115,8 @@
         "Yauco",
         "Guavate"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174843?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174843?partialView=1",
+      "slug": "island-day-trip"
     },
     {
       "id": "1243144",
@@ -136,7 +140,8 @@
       "places": [
         "Ponce"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243144?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243144?partialView=1",
+      "slug": "parque-de-bombas"
     },
     {
       "id": "1196867",
@@ -164,7 +169,8 @@
         "Old San Juan",
         "La Perla"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1196867?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1196867?partialView=1",
+      "slug": "la-perla"
     },
     {
       "id": "1242779",
@@ -187,7 +193,8 @@
         "Ponce",
         "Guavate"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1242779?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1242779?partialView=1",
+      "slug": "ponce-private"
     },
     {
       "id": "1240411",
@@ -217,7 +224,8 @@
         "Rincón",
         "San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1240411?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1240411?partialView=1",
+      "slug": "coastal-towns"
     },
     {
       "id": "1243165",
@@ -243,7 +251,8 @@
       "places": [
         "Guavate"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243165?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243165?partialView=1",
+      "slug": "forest-bathing-hot-springs"
     },
     {
       "id": "1174841",
@@ -274,7 +283,8 @@
         "San Juan",
         "Guajataca"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174841?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1174841?partialView=1",
+      "slug": "rincon-day-tour"
     },
     {
       "id": "903415",
@@ -307,7 +317,8 @@
         "Utuado",
         "Guavate"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/903415?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/903415?partialView=1",
+      "slug": "pr-10-mountain-drive"
     },
     {
       "id": "1243154",
@@ -335,7 +346,8 @@
         "Vega Baja",
         "Old San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243154?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1243154?partialView=1",
+      "slug": "music-origins-food"
     },
     {
       "id": "1244586",
@@ -360,7 +372,8 @@
         "San Juan",
         "Old San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1244586?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1244586?partialView=1",
+      "slug": "smoke-shops-island-vibes"
     },
     {
       "id": "1261571",
@@ -382,7 +395,8 @@
         "Arecibo",
         "San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1261571?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1261571?partialView=1",
+      "slug": "hidden-beaches"
     },
     {
       "id": "1262125",
@@ -415,7 +429,8 @@
         "Yauco",
         "El Yunque"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1262125?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1262125?partialView=1",
+      "slug": "island-in-two-days"
     },
     {
       "id": "1262284",
@@ -438,7 +453,8 @@
         "San Juan",
         "Vega Baja"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1262284?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1262284?partialView=1",
+      "slug": "album-iconic-spots"
     },
     {
       "id": "1263358",
@@ -461,7 +477,8 @@
         "Manatí",
         "San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1263358?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1263358?partialView=1",
+      "slug": "arecibo-waterfalls-beach"
     },
     {
       "id": "1263497",
@@ -483,7 +500,8 @@
       "places": [
         "Caguas"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1263497?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1263497?partialView=1",
+      "slug": "caguas-waterfall-cave"
     },
     {
       "id": "1265967",
@@ -514,7 +532,8 @@
         "Condado",
         "Isla Verde"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1265967?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1265967?partialView=1",
+      "slug": "pinones-loiza"
     },
     {
       "id": "1275712",
@@ -540,7 +559,8 @@
       "places": [
         "San Juan"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1275712?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1275712?partialView=1",
+      "slug": "cocktail-bar-hop"
     },
     {
       "id": "1326752",
@@ -568,7 +588,8 @@
         "San Juan",
         "Coamo Hot Springs"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1326752?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1326752?partialView=1",
+      "slug": "coamo-hot-springs"
     },
     {
       "id": "1333553",
@@ -596,7 +617,8 @@
         "San Juan",
         "Isla Verde"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1333553?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1333553?partialView=1",
+      "slug": "naranjito-cacao-farm"
     },
     {
       "id": "1334848",
@@ -626,7 +648,8 @@
         "Utuado",
         "Isla Verde"
       ],
-      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1334848?partialView=1"
+      "bookingUrl": "https://widgets.bokun.io/online-sales/7fab5ffc-1687-4220-aff5-7a5a1f460898/experience/1334848?partialView=1",
+      "slug": "taino-heritage"
     }
   ]
 }

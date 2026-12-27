@@ -462,9 +462,25 @@ document.addEventListener("DOMContentLoaded", function () {
         )
         .join("");
 
+    /* El enlace propio del tour. Lo que pasa al pulsarlo está en
+       script.js, porque la portada usa el mismo botón */
+    const compartir = tour.slug
+      ? `<button
+                        class="compartir"
+                        type="button"
+                        data-compartir="${escapar(tour.slug)}"
+                        data-titulo="${escapar(tour.title)}"
+                        aria-label="Share ${escapar(tour.title)}">
+                        <svg class="compartir-icono" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12.5V20.5H19V12.5"/></svg>
+                        <svg class="compartir-listo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg>
+                        <span class="compartir-texto">Share</span>
+                      </button>`
+      : "";
+
     return `
       <article
         class="ventana-tour"
+        data-tour="${escapar(tour.slug)}"
         ${String(tour.id) === "1326391" && TEMPORADA ? "data-halloween" : ""}
         data-line="${escapar(datos.ruta || "")}"
         data-mini="${escapar(miniatura(fotos[0]))}"${estiloDeBrillo(
@@ -498,14 +514,17 @@ document.addEventListener("DOMContentLoaded", function () {
                       datos.frase || tour.excerpt
                     )}</p>
 
-                    <button
-                      class="bokunButton card-button"
-                      type="button"
-                      disabled
-                      data-src="${escapar(tour.bookingUrl)}"
-                      data-testid="widget-book-button">
-                      Book Now
-                    </button>
+                    <div class="tour-acciones">
+                      <button
+                        class="bokunButton card-button"
+                        type="button"
+                        disabled
+                        data-src="${escapar(tour.bookingUrl)}"
+                        data-testid="widget-book-button">
+                        Book Now
+                      </button>
+                      ${compartir}
+                    </div>
                   </div>
 
                   <div class="ventana-datos">${datosEnLinea}</div>
@@ -862,6 +881,71 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
   /* ==========================================
+  ABRIR EL TOUR DE UN ENLACE COMPARTIDO
+
+  tours.html?tour=la-perla llega con ese tour en el centro
+  de la pantalla y la cortina ya bajada. Los enlaces cortos
+  (/tour/la-perla/) mandan aquí. Si el nombre no existe, se
+  ve el catálogo de siempre.
+  ========================================== */
+
+  const pedido = new URLSearchParams(window.location.search).get("tour");
+
+  /* Si la persona ya empezó a moverse por su cuenta, no se le
+     mueve la página. Se escucha desde antes de pedir los tours,
+     que en una conexión lenta tardan */
+  let movida = false;
+
+  if (pedido) {
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((gesto) =>
+      window.addEventListener(gesto, () => (movida = true), {
+        once: true,
+        passive: true
+      })
+    );
+  }
+
+  function abrirPedido() {
+    const ventana = Array.from(rejilla.querySelectorAll(".ventana-tour")).find(
+      (otra) => otra.dataset.tour === pedido
+    );
+
+    if (!ventana) {
+      return;
+    }
+
+    ventana.classList.add("abierta");
+    ventana
+      .querySelector(".ventana-tirador")
+      .setAttribute("aria-expanded", "true");
+
+    /* El foco va al título, para que el teclado y el lector de
+       pantalla también lleguen al tour y no al principio */
+    if (!movida) {
+      const titulo = ventana.querySelector(".ventana-titulo");
+
+      titulo.setAttribute("tabindex", "-1");
+      titulo.focus({ preventScroll: true });
+    }
+
+    /* Al terminar de cargar, la letra y el mapa pueden mover la
+       página: se vuelve a centrar */
+    const centrar = () => {
+      if (!movida) {
+        ventana.scrollIntoView({ block: "center", behavior: "auto" });
+      }
+    };
+
+    centrar();
+    window.addEventListener("load", centrar, { once: true });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(centrar);
+    }
+  }
+
+
+  /* ==========================================
   ARRANQUE
   ========================================== */
 
@@ -879,7 +963,19 @@ document.addEventListener("DOMContentLoaded", function () {
         throw new Error("tours.json llegó vacío");
       }
 
+      /* Si el tour del enlace no está entre los primeros, se
+         muestran todos para que exista en la página */
+      const puesto = pedido
+        ? tours.findIndex((tour) => tour.slug === pedido)
+        : -1;
+
+      desplegado = puesto >= AL_PRINCIPIO;
+
       pintar();
+
+      if (puesto >= 0) {
+        abrirPedido();
+      }
     })
     .catch(() => {
       /* Si los datos fallan, la sección no se queda muda:

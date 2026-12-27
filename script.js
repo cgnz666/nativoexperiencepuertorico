@@ -817,3 +817,124 @@ JS se quedan visibles y todo se puede abrir a mano.
   // matchMedia no tiene addEventListener
   window.addEventListener("resize", sync);
 })();
+
+
+/* ==========================================
+COMPARTIR UN TOUR
+
+El botón Share, junto a Book Now, en la portada y en Tours.
+Cada tour tiene su enlace: /tour/<nombre>/ (los escribe
+scripts/enlaces-tours.mjs).
+
+En el celular abre la hoja de compartir del teléfono. En la
+computadora, o si el navegador no la tiene (el de dentro de
+Instagram, por ejemplo), copia el enlace y el botón lo dice.
+========================================== */
+
+(function () {
+  const SITIO = "https://nativoexperiencepuertorico.com/";
+  const tactil = window.matchMedia("(hover: none) and (pointer: coarse)");
+  const avisos = new WeakMap();
+  let voz = null;
+
+  /* El aviso para lectores de pantalla: la zona tiene que existir
+     antes de escribir en ella, por eso se crea al cargar */
+  if (document.querySelector("[data-compartir], [data-tours-grid]")) {
+    voz = document.createElement("p");
+    voz.className = "solo-lectores";
+    voz.setAttribute("role", "status");
+    document.body.appendChild(voz);
+  }
+
+  function avisar(boton) {
+    const texto = boton.querySelector(".compartir-texto");
+
+    window.clearTimeout(avisos.get(boton));
+    boton.classList.add("copiado");
+    texto.textContent = "Link copied";
+
+    if (voz) {
+      voz.textContent = "Link copied";
+    }
+
+    avisos.set(
+      boton,
+      window.setTimeout(function () {
+        boton.classList.remove("copiado");
+        texto.textContent = "Share";
+
+        if (voz) {
+          voz.textContent = "";
+        }
+      }, 2500)
+    );
+  }
+
+  /* Sin permiso de portapapeles queda el método viejo, y si
+     tampoco funciona se enseña el enlace para copiarlo a mano */
+  function copiarALaAntigua(enlace) {
+    const campo = document.createElement("textarea");
+    let copiado = false;
+
+    campo.value = enlace;
+    campo.setAttribute("readonly", "");
+    campo.style.cssText = "position:absolute;left:-9999px;top:" + window.scrollY + "px";
+    document.body.appendChild(campo);
+    campo.select();
+
+    try {
+      copiado = document.execCommand("copy");
+    } catch (error) {
+      copiado = false;
+    }
+
+    campo.remove();
+    return copiado;
+  }
+
+  async function copiar(boton, enlace) {
+    let copiado = false;
+
+    try {
+      await navigator.clipboard.writeText(enlace);
+      copiado = true;
+    } catch (error) {
+      copiado = copiarALaAntigua(enlace);
+      boton.focus({ preventScroll: true });
+    }
+
+    if (copiado) {
+      avisar(boton);
+    } else {
+      window.prompt("Copy this link:", enlace);
+    }
+  }
+
+  document.addEventListener("click", async function (evento) {
+    const boton = evento.target.closest("[data-compartir]");
+
+    if (!boton) {
+      return;
+    }
+
+    const enlace = SITIO + "tour/" + boton.dataset.compartir + "/";
+
+    if (tactil.matches && navigator.share) {
+      try {
+        await navigator.share({ title: boton.dataset.titulo, url: enlace });
+        return;
+      } catch (error) {
+        /* Cerrar la hoja sin compartir no es un fallo, ni tocar
+           dos veces con la hoja ya abierta */
+        if (
+          error &&
+          (error.name === "AbortError" || error.name === "InvalidStateError")
+        ) {
+          return;
+        }
+      }
+    }
+
+    copiar(boton, enlace);
+  });
+})();

@@ -17,6 +17,10 @@ const LISTA_DE_PRODUCTO = 110434;
 const MAXIMO_DE_FOTOS = 8;
 const DESTINO = "tours.json";
 
+/* El nombre del enlace de cada tour (ver enlaces-tours.mjs). Va
+   aquí para que tours.json salga igual cuando nada cambió. */
+const ENLACES = JSON.parse(await readFile("scripts/enlaces-tours.json", "utf8"));
+
 const URL_BUSQUEDA =
   `https://widgets.bokun.io/widgets/${UUID}/search?currency=USD&lang=en_GB`;
 
@@ -172,7 +176,8 @@ function limpiar(producto) {
     reviewUrl: direccionSegura(ta.url),
     photos: fotosDe(producto),
     places: lugaresDe(producto),
-    bookingUrl: enlaceDeReserva(producto.id)
+    bookingUrl: enlaceDeReserva(producto.id),
+    slug: ENLACES[producto.id]
   };
 }
 

@@ -43,9 +43,12 @@ jobs:
       - name: Pasar los tours a los datos para buscadores
         run: node scripts/schema-tours.mjs
 
+      - name: Escribir el enlace propio de cada tour
+        run: node scripts/enlaces-tours.mjs
+
       - name: Publicar si algo cambió
         run: |
-          if [ -z "$(git status --porcelain tours.json tours.html)" ]; then
+          if [ -z "$(git status --porcelain tours.json tours.html tour scripts/enlaces-tours.json)" ]; then
             echo "Sin cambios en los tours."
             exit 0
           fi
@@ -54,7 +57,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           cantidad=$(node -e "console.log(require('./tours.json').count)")
-          git add tours.json tours.html
+          git add tours.json tours.html tour scripts/enlaces-tours.json
           git commit -m "Actualizar datos de tours desde Bókun ($cantidad tours)"
 
           # Alguien pudo empujar a main mientras corríamos
